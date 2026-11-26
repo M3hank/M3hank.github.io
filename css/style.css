@@ -332,7 +332,7 @@ h2::before {
 
 .posts li {
   display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 1.5rem;
   align-items: baseline;
   padding: 0.4rem 0;
@@ -343,7 +343,14 @@ h2::before {
   border-top: 1px dotted var(--rule);
 }
 
+.posts a {
+  grid-column: 1;
+  grid-row: 1;
+}
+
 .posts time {
+  grid-column: 2;
+  grid-row: 1;
   color: var(--muted);
   font-size: 0.8125rem;
   white-space: nowrap;
@@ -590,6 +597,18 @@ footer a:hover {
 
   .posts li {
     grid-template-columns: 1fr;
+  }
+
+  .posts a {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .posts time {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+    padding-top: 0.1rem;
   }
 
   .posts li + li {
