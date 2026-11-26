@@ -16,7 +16,6 @@
 
   const paint = () => {
     const next = isDark() ? 'light' : 'dark';
-    btn.textContent = next;
     btn.setAttribute('aria-label', `Switch to ${next} theme`);
     btn.title = `Switch to ${next} theme`;
   };

@@ -6,7 +6,7 @@
  *   Filesystem  →  Commands  →  Shell  →  Terminal Renderer
  *
  * Exports:
- *   initTerminal(containerEl)  — call once to bootstrap the terminal
+ *   initTerminal(containerEl)  - call once to bootstrap the terminal
  *                                (called by terminal/index.html)
  */
 
@@ -75,21 +75,21 @@ const VFS = {
           '',
           '  ┌─ Education ───────────────────────────────┐',
           '  │  B.Tech in Cyber-Security                 │',
-          '  │  Parul University (2020 – 2024)           │',
+          '  │  Parul University (2020 - 2024)           │',
           '  └───────────────────────────────────────────┘',
           '',
         ].join('\n') },
         experience: { type: 'file', content: () => [
           '',
           '  ┌─ Experience ─────────────────────────────┐',
-          '  │  Security Analyst — Forensic Cybertech   │',
-          '  │  Feb 2026 – Present                      │',
+          '  │  Security Analyst - Forensic Cybertech   │',
+          '  │  Feb 2026 - Present                      │',
           '  │                                          │',
-          '  │  Secure Code Reviewer — Haksec (Remote)  │',
-          '  │  Oct 2023 – Feb 2026                     │',
+          '  │  Secure Code Reviewer - Haksec (Remote)  │',
+          '  │  Oct 2023 - Feb 2026                     │',
           '  │                                          │',
-          '  │  Cyber-Security Intern — TechDefence     │',
-          '  │  Dec 2023 – Mar 2024                     │',
+          '  │  Cyber-Security Intern - TechDefence     │',
+          '  │  Dec 2023 - Mar 2024                     │',
           '  └──────────────────────────────────────────┘',
           '',
         ].join('\n') },
@@ -165,11 +165,11 @@ const VFS = {
         '  and blog posts through a command-line interface.',
         '',
         '  Quick start:',
-        '    help       — list all commands',
-        '    whoami     — about me',
-        '    projects   — view my tools',
-        '    blogs      — list blog posts',
-        '    gui        — switch to graphical view',
+        '    help       - list all commands',
+        '    whoami     - about me',
+        '    projects   - view my tools',
+        '    blogs      - list blog posts',
+        '    gui        - switch to graphical view',
         '',
       ].join('\n') },
 
@@ -200,7 +200,7 @@ const VFS = {
           '',
           '  There are more secrets hidden in this system.',
           '  Try looking where files hide best.',
-          '  And remember — not everything is in the help menu.',
+          '  And remember - not everything is in the help menu.',
           '',
         ].join('\n') },
       } },
@@ -446,7 +446,7 @@ class TerminalEngine {
     if (!this.booted) {
       this.bootSequence()
     } else {
-      // already booted — just render current state + prompt
+      // already booted - just render current state + prompt
       this.renderAll()
       this.focus()
     }
@@ -606,7 +606,7 @@ class TerminalEngine {
       case 'c':
         if (e.ctrlKey) {
           e.preventDefault()
-          // Cancel current — clear the input line, show ^C
+          // Cancel current - clear the input line, show ^C
           input.value = ''
           this._addLine('^C')
           this._renderPrompt()
@@ -795,7 +795,7 @@ class TerminalEngine {
       return
     }
 
-    // Multiple matches — show them
+    // Multiple matches - show them
     const commonPrefix = this._commonPrefix(matches)
     if (commonPrefix && commonPrefix.length > value.length) {
       input.value = commonPrefix
@@ -851,7 +851,7 @@ COMMANDS.help = {
     const lines = [
       '',
       '  ╔══════════════════════════════════════════════╗',
-      '  ║         M3HANK Terminal — Command Help       ║',
+      '  ║         M3HANK Terminal - Command Help       ║',
       '  ╚══════════════════════════════════════════════╝',
       '',
       '  ── Navigation ──',
@@ -921,15 +921,15 @@ COMMANDS.whoami = {
       '  Role:      Security Analyst',
       '             & Secure Code Reviewer',
       '  Education: B.Tech Cyber-Security',
-      '             Parul University (2020–2024)',
+      '             Parul University (2020-2024)',
       '',
       '  Experience:',
-      '    • Security Analyst — Forensic Cybertech',
-      '      Feb 2026 – Present',
-      '    • Secure Code Reviewer — Haksec (Remote)',
-      '      Oct 2023 – Feb 2026',
-      '    • Cyber-Security Intern — TechDefence Labs',
-      '      Dec 2023 – Mar 2024',
+      '    • Security Analyst - Forensic Cybertech',
+      '      Feb 2026 - Present',
+      '    • Secure Code Reviewer - Haksec (Remote)',
+      '      Oct 2023 - Feb 2026',
+      '    • Cyber-Security Intern - TechDefence Labs',
+      '      Dec 2023 - Mar 2024',
       '',
     ]
   },
@@ -1331,7 +1331,7 @@ COMMANDS.sudo = {
         ...(threatLine ? [`  ⚡  ${threatLine}`] : []),
         '  ⚡  Permission denied.',
         '',
-        '  Let me stop you right there — you\'re not root.',
+        '  Let me stop you right there - you\'re not root.',
         '  ────────────────────────────────────────────────',
       ]
     }
@@ -1400,7 +1400,7 @@ COMMANDS.nmap = {
   },
 }
 
-// --- decode (hidden command — not in help) ---
+// --- decode (hidden command - not in help) ---
 COMMANDS.decode = {
   desc: 'Decode hexadecimal, base64, or rot13 strings',
   async handler(args, term) {
@@ -1467,7 +1467,7 @@ COMMANDS.matrix = {
 function matrixRain(term) {
   const container = term.el
 
-  // Create canvas overlay — pointer-events:none so input/scroll still works
+  // Create canvas overlay - pointer-events:none so input/scroll still works
   const canvas = document.createElement('canvas')
   canvas.id = 'matrix-canvas'
   canvas.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;z-index:10;pointer-events:none;'
@@ -1627,7 +1627,7 @@ function renderMarkdown(md) {
       continue
     }
 
-    // Regular paragraph — strip inline formatting (**bold**, `code`, [links](url))
+    // Regular paragraph - strip inline formatting (**bold**, `code`, [links](url))
     let clean = line
       .replace(/\*\*(.+?)\*\*/g, '$1')
       .replace(/`(.+?)`/g, '$1')

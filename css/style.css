@@ -180,22 +180,64 @@ input:focus-visible {
 
 .site-head nav {
   display: flex;
+  align-items: center;
   gap: 1.25rem;
   font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
-.site-head nav a {
+.site-head nav a,
+.site-head nav button {
   color: var(--muted);
   text-decoration: none;
   padding: 2px 6px;
   margin: -2px -6px;
 }
 
+.site-head nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
 .site-head nav a:hover {
   background: var(--fg);
   color: var(--bg);
+}
+
+#theme-toggle:hover {
+  color: var(--fg);
+}
+
+#theme-toggle svg {
+  display: block;
+}
+
+#theme-toggle .icon-sun {
+  display: none;
+}
+
+html[data-theme="dark"] #theme-toggle .icon-sun {
+  display: block;
+}
+
+html[data-theme="dark"] #theme-toggle .icon-moon {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) #theme-toggle .icon-sun {
+    display: block;
+  }
+
+  html:not([data-theme="light"]) #theme-toggle .icon-moon {
+    display: none;
+  }
 }
 
 .site-head nav a[aria-current="page"] {
@@ -243,7 +285,7 @@ h2::before {
 }
 
 .more {
-  margin-top: 1rem;
+  margin: 0.9rem 0 0;
   font-size: 0.8125rem;
 }
 
@@ -256,10 +298,10 @@ h2::before {
 }
 
 .rows li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
+  column-gap: 0.7rem;
   padding: 0.45rem 0;
   margin: 0;
 }
@@ -268,18 +310,13 @@ h2::before {
   border-top: 1px dotted var(--rule);
 }
 
-.rows .role {
-  min-width: 0;
-}
-
 .rows .org {
-  grid-column: 1 / -1;
   color: var(--muted);
   font-size: 0.8125rem;
-  line-height: 1.5;
 }
 
 .rows time {
+  margin-left: auto;
   color: var(--muted);
   font-size: 0.8125rem;
   white-space: nowrap;
@@ -534,23 +571,6 @@ footer a:hover {
   text-decoration: underline;
 }
 
-#theme-toggle {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-underline-offset: 0.2em;
-}
-
-#theme-toggle:hover {
-  color: var(--accent);
-  text-decoration-color: currentColor;
-}
-
 /* ── Small screens ─────────────────────────── */
 
 @media (max-width: 720px) {
@@ -574,6 +594,29 @@ footer a:hover {
 
   .posts li + li {
     padding-top: 0.75rem;
+  }
+
+  /* Role and date on one line, organization underneath. */
+  .rows li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+  }
+
+  .rows .role {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .rows time {
+    grid-column: 2;
+    grid-row: 1;
+    margin-left: 0;
+  }
+
+  .rows .org {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 
   .ctf-list li {
