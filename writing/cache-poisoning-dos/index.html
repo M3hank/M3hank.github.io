@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I Caused a Denial of Service by Poisoning the Cache — m3hank</title>
+<meta name="description" content="A web cache poisoning writeup: finding an unkeyed header, poisoning a cacheable JavaScript asset with X-HTTP-METHOD-OVERRIDE, and turning it into a denial of service.">
+
+<link rel="icon" href="/favicon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png">
+<link rel="manifest" href="/favicon/site.webmanifest">
+
+<link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+
+<meta property="og:title" content="How I Caused a Denial of Service by Poisoning the Cache">
+<meta property="og:description" content="A web cache poisoning writeup: an unkeyed header, a cacheable JavaScript asset, and a denial of service.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://m3hank.github.io/writing/cache-poisoning-dos/">
+<meta property="og:image" content="https://m3hank.github.io/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+
+<header class="site-head">
+  <a class="brand" href="/">m3hank</a>
+  <nav>
+    <a href="/writing/" aria-current="page">writing</a>
+    <a href="/projects/">projects</a>
+    <a href="/terminal/">terminal</a>
+  </nav>
+</header>
+
+<main>
+  <article class="post">
+    <header class="post-head">
+      <h1>How I Caused a Denial of Service by Poisoning the Cache</h1>
+      <p class="post-meta">08 Aug 2025 · web security</p>
+    </header>
+
+    <h2>What is Web Cache Poisoning?</h2>
+    <p>Web cache poisoning is a technique where an attacker exploits a web cache to serve a malicious or unintended response to other users. You can find a detailed explanation of this vulnerability on the <a href="https://portswigger.net/web-security/web-cache-poisoning">PortSwigger Web Security Academy</a>.</p>
+
+    <h2>How I found the vulnerability</h2>
+    <p>I started hunting on this program and began by doing some recon. Starting with Google Dorking, as it was a wide scope program, I used <code>site:*.redacted.com</code>.</p>
+    <p>I came across the subdomain <code>assets.redacted.com</code>. Since this subdomain would contain important assets required to load sites on other subdomains, I thought I should take a look at it.</p>
+    <p>After crawling the subdomain and fetching archive URLs, I found a perfect cacheable candidate. It was a JavaScript file: <code>/js/main.8e22e8.js</code>.</p>
+    <p>So, how did I know it was a perfect candidate?</p>
+    <p>It had the following response headers:</p>
+    <pre><code>X-Cache: MISS
+Cache-Control: max-age=3000, public</code></pre>
+    <p>The <code>X-Cache: MISS</code> header tells us if the file is saved on the cache or being fetched from the origin. It also had a <code>max-age</code> header, which tells us how long the cache server will save it in seconds.</p>
+    <p><code>MISS</code> means the cache server didn't have a copy of the file, so it will fetch that file from the origin server. This means the next request will be a <code>HIT</code>, as shown below:</p>
+    <pre><code>X-Cache: HIT</code></pre>
+    <p>I got this in the response header after sending the second request:</p>
+    <pre><code>X-Cache: HIT
+Age: 2
+Cache-Control: max-age=3000, public</code></pre>
+    <p>Now it was time to look for an unkeyed header. Unkeyed headers are headers that the cache server ignores, but the origin server responds to. After some further testing, I found an unkeyed header <code>X-HTTP-METHOD-OVERRIDE</code> using the Param-Miner Burp extension by James Kettle.</p>
+    <p>My payload was <code>X-HTTP-METHOD-OVERRIDE: HEAD</code>. This forced the server to return a response with no body, which was then successfully cached.</p>
+    <p>This means anyone requesting this particular asset will get a response with no body until the cache expires. We have successfully poisoned the cache. An attacker could automate the cache re-poisoning process by timing the script according to the cache's expiration interval.</p>
+    <p><strong>Note:</strong> You must use a cache buster during the initial discovery and testing phase of your research. Its purpose is to keep your potentially disruptive tests isolated from the live cache that serves real users.</p>
+
+    <p><strong>REQUEST 1:</strong></p>
+    <pre><code>GET /assets/js/main.8e22e8.js
+Host: assets.redacted.com
+X-HTTP-METHOD-OVERRIDE: HEAD</code></pre>
+
+    <p><strong>RESPONSE 1:</strong></p>
+    <pre><code>HTTP/2 200 OK
+X-Cache: MISS
+Cache-Control: max-age=3000, public
+
+(No body returned)</code></pre>
+
+    <p>To confirm the poison was successful, I sent a clean <code>GET</code> request, simulating a normal user's browser.</p>
+
+    <p><strong>REQUEST 2:</strong></p>
+    <pre><code>GET /assets/js/main.8e22e8.js
+Host: assets.redacted.com</code></pre>
+
+    <p><strong>RESPONSE 2:</strong></p>
+    <pre><code>HTTP/2 200 OK
+X-Cache: HIT
+Age: 2
+Cache-Control: max-age=3000, public
+
+(No body returned)</code></pre>
+
+    <p>So, we have caused a Denial of Service (DoS) on this asset, which will likely break any site functionality that depends on it.</p>
+    <p>My report got accepted despite the program guidelines saying DoS was out of scope because this is different from a traditional DoS where we overwhelm and exhaust the server.</p>
+    <p>This is a misconfiguration. And many programs like HackerOne, Glassdoor, and PayPal have awarded bounties for cache poisoning DoS vulnerabilities.</p>
+
+    <h2>Further Reading</h2>
+    <ul>
+      <li><a href="https://portswigger.net/research/practical-web-cache-poisoning">Practical Web Cache Poisoning</a></li>
+    </ul>
+  </article>
+
+  <p class="more"><a href="/writing/">← all writing</a></p>
+</main>
+
+<footer>
+  <p>© 2026 m3hank</p>
+  <p>
+    <a href="/ctf/">ctf</a> ·
+    <a href="https://github.com/m3hank">github</a> ·
+    <a href="https://linkedin.com/in/m3hank">linkedin</a> ·
+    <a href="mailto:m3hank1337@gmail.com">email</a> ·
+    <button id="theme-toggle" type="button">dark</button>
+  </p>
+</footer>
+
+<script src="/js/site.js" defer></script>
+</body>
+</html>

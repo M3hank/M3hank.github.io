@@ -1,27 +1,48 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <title>Redirecting...</title>
-    <script>
-      // Get the path the user was trying to access
-      const path = window.location.pathname;
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 — m3hank</title>
+<meta name="robots" content="noindex">
 
-      // Keep the query string and hash, if they exist
-      const params = window.location.search;
-      const hash = window.location.hash;
+<link rel="icon" href="/favicon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png">
 
-      // Redirect the user back to the index page, but pass the
-      // original path in the query string so our main script can read it.
-      window.location.replace(
-        '/' + 
-        '?path=' + encodeURIComponent(path.substring(1)) +
-        '&params=' + encodeURIComponent(params) +
-        hash
-      );
-    </script>
-  </head>
-  <body>
-    If you are not redirected automatically, please <a href="/">click here</a>.
-  </body>
+<link rel="stylesheet" href="/css/style.css">
+
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+  // Old URLs from the previous version of the site.
+  (function () {
+    var path = location.pathname.replace(/\/+$/, "");
+    var old = path.match(/^\/blogs\/([A-Za-z0-9_-]+)$/);
+    if (old) {
+      location.replace("/writing/" + old[1].toLowerCase() + "/");
+      return;
+    }
+    if (path === "/about") location.replace("/");
+  })();
+</script>
+</head>
+<body>
+
+<header class="site-head">
+  <a class="brand" href="/">m3hank</a>
+  <nav>
+    <a href="/writing/">writing</a>
+    <a href="/projects/">projects</a>
+    <a href="/terminal/">terminal</a>
+  </nav>
+</header>
+
+<main>
+  <h1>404</h1>
+  <p>No such page. It may have moved when the site got smaller.</p>
+  <p class="more"><a href="/">← home</a></p>
+</main>
+
+</body>
 </html>

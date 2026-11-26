@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>projects — m3hank</title>
+<meta name="description" content="Open-source security tools by Mehank Kadu: subdomain enumeration, URL filtering, subdomain monitoring, dorking and favicon fingerprinting.">
+
+<link rel="icon" href="/favicon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png">
+<link rel="manifest" href="/favicon/site.webmanifest">
+
+<link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+
+<meta property="og:title" content="projects — m3hank">
+<meta property="og:description" content="Open-source security and recon tools.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://m3hank.github.io/projects/">
+<meta property="og:image" content="https://m3hank.github.io/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+
+<header class="site-head">
+  <a class="brand" href="/">m3hank</a>
+  <nav>
+    <a href="/writing/">writing</a>
+    <a href="/projects/" aria-current="page">projects</a>
+    <a href="/terminal/">terminal</a>
+  </nav>
+</header>
+
+<main>
+  <div class="page-head">
+    <h1>projects</h1>
+    <p>Small tools I built for recon and security work.</p>
+  </div>
+
+  <ul class="projects">
+    <li>
+      <a class="name" href="https://github.com/M3hank/ExplorerPy">ExplorerPy</a>
+      <p class="desc">Tool-kit for subdomain enumeration, directory brute-forcing and port scanning. 10+ stars on GitHub.</p>
+    </li>
+    <li>
+      <a class="name" href="https://github.com/M3hank/umap">umap</a>
+      <p class="desc">An advanced URL filtering tool written in Go that intelligently filters out uninteresting endpoints to streamline recon.</p>
+    </li>
+    <li>
+      <a class="name" href="https://github.com/M3hank/SubSentry">SubSentry</a>
+      <p class="desc">A continuous monitoring tool that watches targets for new subdomains and sends real-time alerts via Discord webhooks.</p>
+    </li>
+    <li>
+      <a class="name" href="https://github.com/M3hank/google-dorker">Google Dorker</a>
+      <p class="desc">A client-side, precision dorking tool designed for authorized security recon and bug bounty hunting.</p>
+    </li>
+    <li>
+      <a class="name" href="https://github.com/M3hank/FavHunt">FavHunt</a>
+      <p class="desc">A fast, favicon-based asset mapping and technology fingerprinting tool for advanced reconnaissance.</p>
+    </li>
+  </ul>
+
+  <p class="more"><a href="https://github.com/m3hank">more on github →</a></p>
+</main>
+
+<footer>
+  <p>© 2026 m3hank</p>
+  <p>
+    <a href="/ctf/">ctf</a> ·
+    <a href="https://github.com/m3hank">github</a> ·
+    <a href="https://linkedin.com/in/m3hank">linkedin</a> ·
+    <a href="mailto:m3hank1337@gmail.com">email</a> ·
+    <button id="theme-toggle" type="button">dark</button>
+  </p>
+</footer>
+
+<script src="/js/site.js" defer></script>
+</body>
+</html>

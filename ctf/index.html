@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ctf — m3hank</title>
+<meta name="description" content="A small capture-the-flag challenge: four flags are hidden in this site's source.">
+
+<link rel="icon" href="/favicon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png">
+<link rel="manifest" href="/favicon/site.webmanifest">
+
+<link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+
+<meta property="og:title" content="ctf — m3hank">
+<meta property="og:description" content="Four flags are hidden in this site's source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://m3hank.github.io/ctf/">
+
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+
+<header class="site-head">
+  <a class="brand" href="/">m3hank</a>
+  <nav>
+    <a href="/writing/">writing</a>
+    <a href="/projects/">projects</a>
+    <a href="/terminal/">terminal</a>
+  </nav>
+</header>
+
+<main>
+  <div class="page-head">
+    <h1>ctf</h1>
+    <p>Four flags are hidden in this site's source. No hints — paste them below when you find them.</p>
+  </div>
+
+  <p id="ctf-progress">found 0 / 4</p>
+  <ol class="ctf-list" id="ctf-list"></ol>
+  <noscript><p>This scoreboard needs JavaScript. The flags are still out there.</p></noscript>
+
+  <p class="more">Stuck? Try the <a href="/terminal/">terminal</a>.</p>
+</main>
+
+<footer>
+  <p>© 2026 m3hank</p>
+  <p>
+    <a href="/ctf/">ctf</a> ·
+    <a href="https://github.com/m3hank">github</a> ·
+    <a href="https://linkedin.com/in/m3hank">linkedin</a> ·
+    <a href="mailto:m3hank1337@gmail.com">email</a> ·
+    <button id="theme-toggle" type="button">dark</button>
+  </p>
+</footer>
+
+<script src="/js/ctf.js" defer></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

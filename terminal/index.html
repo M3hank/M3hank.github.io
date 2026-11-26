@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>terminal — m3hank</title>
+<meta name="description" content="An interactive terminal portfolio. Type help to start.">
+<meta name="robots" content="noindex">
+
+<link rel="icon" href="/favicon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png">
+<link rel="manifest" href="/favicon/site.webmanifest">
+
+<link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/terminal.css">
+</head>
+<body class="term-mode">
+
+<div id="terminal-mode">
+  <div class="term-header">
+    <span class="term-title">m3hank.sh — terminal</span>
+    <button id="term-gui-btn" class="term-btn" type="button">[ exit ]</button>
+  </div>
+  <div class="term-body">
+    <div id="term-output"></div>
+    <div class="term-input-row">
+      <span id="term-prompt">m3hank@portfolio:~$</span>
+      <input type="text" id="term-input"
+             autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-label="Terminal input" />
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <p style="padding:2rem;font-family:monospace">
+    The terminal needs JavaScript. <a href="/">Back to the site →</a>
+  </p>
+</noscript>
+
+<input type="checkbox" id="theme-checkbox" hidden>
+
+<script>
+  // Apply the saved theme before first paint (the engine uses body.light-mode).
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (e) {}
+    var mode = (saved === "light" || saved === "dark")
+      ? saved
+      : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    if (mode === "light") document.body.classList.add("light-mode");
+    document.documentElement.dataset.theme = mode;
+    document.getElementById("theme-checkbox").checked = mode === "light";
+  })();
+
+  // Shim the small surface of the old script.js that terminal.js expects.
+  window.M3HANK = {
+    blogPosts: [
+      {
+        title: "How I Caused a Denial of Service by Poisoning the Cache",
+        date: "08 Aug 2025",
+        path: "blogs/blog1.md",
+        slug: "Cache-Poisoning-Dos"
+      }
+    ],
+    projects: [],
+    currentMode: "terminal",
+    switchMode: function (mode) {
+      if (mode === "gui") window.location.href = "/";
+    }
+  };
+
+  fetch("/projects.json")
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (list) { window.M3HANK.projects = list; })
+    .catch(function () {});
+
+  // `theme` command flips the hidden checkbox; mirror it to the document.
+  document.getElementById("theme-checkbox").addEventListener("change", function (e) {
+    var mode = e.target.checked ? "light" : "dark";
+    document.body.classList.toggle("light-mode", mode === "light");
+    document.documentElement.dataset.theme = mode;
+    try { localStorage.setItem("theme", mode); } catch (err) {}
+  });
+</script>
+
+<script src="/js/terminal.js"></script>
+<script>
+  document.getElementById("term-gui-btn").addEventListener("click", function () {
+    window.location.href = "/";
+  });
+
+  initTerminal(document.getElementById("terminal-mode"));
+</script>
+
+</body>
+</html>

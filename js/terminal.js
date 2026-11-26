@@ -7,7 +7,7 @@
  *
  * Exports:
  *   initTerminal(containerEl)  — call once to bootstrap the terminal
- *                                (called by app.js / script.js on mode switch)
+ *                                (called by terminal/index.html)
  */
 
 // ──────────────────────────────────────────────
@@ -1504,7 +1504,7 @@ function matrixRain(term) {
     ctx.fillRect(0, 0, canvas.width, canvas.height)
 
     ctx.fillStyle = '#4ade80'
-    ctx.font = fontSize + 'px VT323, monospace'
+    ctx.font = fontSize + 'px JetBrains Mono, monospace'
 
     for (let i = 0; i < drops.length; i++) {
       const text = chars[Math.floor(Math.random() * chars.length)]
@@ -1647,7 +1647,7 @@ function renderMarkdown(md) {
 
 /**
  * Initialize the terminal engine on the given container element.
- * Called by the app (script.js) when switching to terminal mode.
+ * Called by terminal/index.html at load.
  */
 function initTerminal(containerEl) {
   if (!containerEl) {
