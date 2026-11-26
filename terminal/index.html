@@ -57,14 +57,7 @@
 
   // Shim the small surface of the old script.js that terminal.js expects.
   window.M3HANK = {
-    blogPosts: [
-      {
-        title: "How I Caused a Denial of Service by Poisoning the Cache",
-        date: "08 Aug 2025",
-        path: "blogs/blog1.md",
-        slug: "Cache-Poisoning-Dos"
-      }
-    ],
+    blogPosts: [],
     projects: [],
     currentMode: "terminal",
     switchMode: function (mode) {
@@ -75,6 +68,24 @@
   fetch("/projects.json")
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(function (list) { window.M3HANK.projects = list; })
+    .catch(function () {});
+
+  // Posts come from posts.json, the same file tools/build.py reads.
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function niceDate(iso) {
+    var d = new Date(iso + "T00:00:00Z");
+    return String(d.getUTCDate()).padStart(2, "0") + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+  }
+
+  fetch("/posts.json")
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (list) {
+      window.M3HANK.blogPosts = list
+        .filter(function (post) { return post.markdown; })
+        .map(function (post) {
+          return { title: post.title, date: niceDate(post.date), path: post.markdown, slug: post.slug };
+        });
+    })
     .catch(function () {});
 
   // `theme` command flips the hidden checkbox; mirror it to the document.

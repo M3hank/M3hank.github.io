@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://m3hank.github.io/</loc></url>
+  <url><loc>https://m3hank.github.io/about/</loc></url>
+  <url><loc>https://m3hank.github.io/writing/</loc></url>
+  <url><loc>https://m3hank.github.io/projects/</loc></url>
+  <url><loc>https://m3hank.github.io/ctf/</loc></url>
+  <url>
+    <loc>https://m3hank.github.io/writing/cache-poisoning-dos/</loc>
+    <lastmod>2025-08-08</lastmod>
+  </url>
+</urlset>

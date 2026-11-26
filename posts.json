@@ -1,0 +1,10 @@
+[
+  {
+    "slug": "cache-poisoning-dos",
+    "title": "How I Caused a Denial of Service by Poisoning the Cache",
+    "date": "2025-08-08",
+    "kind": "technical",
+    "summary": "A cache poisoning bug that turned one crafted request into an outage.",
+    "markdown": "blogs/blog1.md"
+  }
+]

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>m3hank</title>
+    <link>https://m3hank.github.io/writing/</link>
+    <description>Notes on web security, bug bounty and recon tooling.</description>
+    <language>en</language>
+    <lastBuildDate>Fri, 08 Aug 2025 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://m3hank.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>How I Caused a Denial of Service by Poisoning the Cache</title>
+      <link>https://m3hank.github.io/writing/cache-poisoning-dos/</link>
+      <guid isPermaLink="true">https://m3hank.github.io/writing/cache-poisoning-dos/</guid>
+      <pubDate>Fri, 08 Aug 2025 00:00:00 +0000</pubDate>
+      <description>A cache poisoning bug that turned one crafted request into an outage.</description>
+    </item>
+  </channel>
+</rss>

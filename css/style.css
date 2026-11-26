@@ -595,6 +595,17 @@ footer a:hover {
     gap: 0.75rem;
   }
 
+  .site-head nav {
+    gap: 0.9rem;
+    font-size: 0.75rem;
+  }
+
+  .site-head nav a,
+  .site-head nav button {
+    padding: 2px 4px;
+    margin: -2px -4px;
+  }
+
   .posts li {
     grid-template-columns: 1fr;
   }
