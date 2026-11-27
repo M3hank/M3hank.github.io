@@ -45,10 +45,10 @@
   <article class="post">
     <header class="post-head">
       <h1>How I Caused a Denial of Service by Poisoning the Cache</h1>
-      <p class="post-meta">08 Aug 2025 · web security</p>
+      <p class="post-meta">08 Aug 2025 · technical</p>
     </header>
 
-    <h2>What is Web Cache Poisoning?</h2>
+    <h2>What is web cache poisoning?</h2>
     <p>Web cache poisoning is a technique where an attacker exploits a web cache to serve a malicious or unintended response to other users. You can find a detailed explanation of this vulnerability on the <a href="https://portswigger.net/web-security/web-cache-poisoning">PortSwigger Web Security Academy</a>.</p>
 
     <h2>How I found the vulnerability</h2>
@@ -71,12 +71,12 @@ Cache-Control: max-age=3000, public</code></pre>
     <p>This means anyone requesting this particular asset will get a response with no body until the cache expires. We have successfully poisoned the cache. An attacker could automate the cache re-poisoning process by timing the script according to the cache's expiration interval.</p>
     <p><strong>Note:</strong> You must use a cache buster during the initial discovery and testing phase of your research. Its purpose is to keep your potentially disruptive tests isolated from the live cache that serves real users.</p>
 
-    <p><strong>REQUEST 1:</strong></p>
-    <pre><code>GET /assets/js/main.8e22e8.js
+    <p class="label">request 1</p>
+    <pre><code>GET /assets/js/main.8e22e8.js HTTP/2
 Host: assets.redacted.com
 X-HTTP-METHOD-OVERRIDE: HEAD</code></pre>
 
-    <p><strong>RESPONSE 1:</strong></p>
+    <p class="label">response 1</p>
     <pre><code>HTTP/2 200 OK
 X-Cache: MISS
 Cache-Control: max-age=3000, public
@@ -85,11 +85,11 @@ Cache-Control: max-age=3000, public
 
     <p>To confirm the poison was successful, I sent a clean <code>GET</code> request, simulating a normal user's browser.</p>
 
-    <p><strong>REQUEST 2:</strong></p>
-    <pre><code>GET /assets/js/main.8e22e8.js
+    <p class="label">request 2</p>
+    <pre><code>GET /assets/js/main.8e22e8.js HTTP/2
 Host: assets.redacted.com</code></pre>
 
-    <p><strong>RESPONSE 2:</strong></p>
+    <p class="label">response 2</p>
     <pre><code>HTTP/2 200 OK
 X-Cache: HIT
 Age: 2
@@ -101,10 +101,8 @@ Cache-Control: max-age=3000, public
     <p>My report got accepted despite the program guidelines saying DoS was out of scope because this is different from a traditional DoS where we overwhelm and exhaust the server.</p>
     <p>This is a misconfiguration. And many programs like HackerOne, Glassdoor, and PayPal have awarded bounties for cache poisoning DoS vulnerabilities.</p>
 
-    <h2>Further Reading</h2>
-    <ul>
-      <li><a href="https://portswigger.net/research/practical-web-cache-poisoning">Practical Web Cache Poisoning</a></li>
-    </ul>
+    <h2>Further reading</h2>
+    <p><a href="https://portswigger.net/research/practical-web-cache-poisoning">Practical Web Cache Poisoning</a> by James Kettle. The method in this post is a direct application of it.</p>
   </article>
 
   <p class="more"><a href="/writing/">← all writing</a></p>

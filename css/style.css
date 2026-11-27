@@ -260,6 +260,7 @@ h1 {
   line-height: 1.45;
   font-weight: 700;
   margin: 0 0 0.5rem;
+  text-wrap: balance;
 }
 
 .page-head {
@@ -388,6 +389,15 @@ h2::before {
   margin-top: 2.25rem;
 }
 
+/* Caption above a request/response block, not a paragraph of prose. */
+.post .label {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .post a {
   color: var(--accent);
   text-decoration-color: var(--accent);
@@ -418,6 +428,8 @@ pre code {
   border: 1px solid var(--rule);
   background: var(--code);
   font-size: 0.875em;
+  /* Do not split a header or path at its hyphen. */
+  white-space: nowrap;
 }
 
 blockquote {

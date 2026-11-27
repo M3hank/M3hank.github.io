@@ -78,8 +78,10 @@ def post_list(posts: list[dict]) -> str:
 
 def inject(path: Path, name: str, body: str) -> None:
     text = path.read_text()
+    # Consume everything up to the indentation of the end marker, so a second
+    # run replaces the same span and does not add a blank line each time.
     pattern = re.compile(
-        rf"(<!-- build:{name} start -->\n).*?(\n? *<!-- build:{name} end -->)",
+        rf"(<!-- build:{name} start -->\n).*?( *<!-- build:{name} end -->)",
         re.DOTALL,
     )
     if not pattern.search(text):
