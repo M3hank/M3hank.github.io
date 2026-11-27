@@ -30,13 +30,31 @@
   // The inline head script runs before the meta tag is parsed.
   paint();
 
+  const reduceMotion = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   let yank = () => {};
+
+  // Switching the lamp on lets the filament settle with a short, uneven ramp
+  // instead of a clean fade. Only when turning on, and never under reduced
+  // motion.
+  let warmTimer = 0;
+
+  const warmUp = () => {
+    clearTimeout(warmTimer);
+    btn.classList.remove('is-warming');
+    if (reduceMotion()) return;
+    void btn.offsetWidth; // restart the animation mid-flight
+    btn.classList.add('is-warming');
+    warmTimer = setTimeout(() => btn.classList.remove('is-warming'), 760);
+  };
 
   const flip = () => {
     const next = isDark() ? 'light' : 'dark';
     root.dataset.theme = next;
     try { localStorage.setItem('theme', next); } catch {}
     paint();
+    if (next === 'light') warmUp();
   };
 
   // Set when a chain drag ends so the click that follows does not flip twice.
@@ -47,6 +65,7 @@
   const chain = btn.querySelector('.lamp-chain');
   const link = btn.querySelector('.lamp-chain-link');
   const bead = btn.querySelector('.lamp-chain-bead');
+  const shadow = btn.querySelector('.lamp-chain-shadow');
   const hit = btn.querySelector('.lamp-chain-hit');
 
   if (chain && link && bead && hit) {
@@ -54,8 +73,6 @@
     const TIP = 146; // resting y of the bead
     const MAX = 26; // longest pull, in viewBox units (stops the bead at the base)
 
-    const reduceMotion = () =>
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const unit = () => (btn.getBoundingClientRect().width || 120) / 120;
 
     let drag = null;
@@ -67,6 +84,7 @@
     const draw = (dy) => {
       link.setAttribute('d', `M88 86v${(REST + dy).toFixed(2)}`);
       bead.setAttribute('cy', (TIP + dy).toFixed(2));
+      if (shadow) shadow.setAttribute('cy', (TIP + dy + 2).toFixed(2));
       chain.style.transform = dy ? `rotate(${(dy * 0.12).toFixed(2)}deg)` : '';
     };
 
@@ -251,4 +269,42 @@
 
     wrap.append(btn);
   }
+})();
+
+// A small CRT sits on the desk on wide screens. It is a second way into the
+// terminal, so it is a real link: modified clicks and middle clicks behave
+// normally, and only a plain click plays the switch-off animation.
+(() => {
+  if (document.body.classList.contains('term-mode')) return;
+
+  const link = document.createElement('a');
+  link.className = 'desk-monitor';
+  link.href = '/terminal/';
+  link.setAttribute('aria-label', 'Open the terminal');
+  link.title = 'Open the terminal';
+  link.innerHTML = `
+    <svg viewBox="0 0 104 92" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="6" y="4" width="92" height="62" rx="7"/>
+      <g class="monitor-screen-group">
+        <rect class="monitor-screen" x="13" y="11" width="78" height="48" rx="3" stroke="none"/>
+        <path class="monitor-prompt" d="M23 27l7 6-7 6M36 39h10"/>
+      </g>
+      <path d="M42 66v10h20V66"/>
+      <ellipse cx="52" cy="84" rx="26" ry="4"/>
+    </svg>`;
+
+  link.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    try { sessionStorage.setItem('term-boot', '1'); } catch {}
+
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+
+    event.preventDefault();
+    link.classList.add('is-booting');
+    setTimeout(() => { window.location.href = link.href; }, 230);
+  });
+
+  document.body.append(link);
 })();

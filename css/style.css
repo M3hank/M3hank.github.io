@@ -39,6 +39,10 @@
   --danger: #b3261e;
   --code: #f4f1e9;
   --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.3 0 0 0 0 0.23 0 0 0 0 0.13 0.3 0.3 0.3 0 -0.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
+  --desk-bg: #e8ddc7;
+  --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.15 0.28 0.28 0.28 0 -0.41'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
+  --sheet1: #f4efe2;
+  --sheet2: #ece5d4;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -52,6 +56,10 @@
     --danger: #ff8a80;
     --code: #121716;
     --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.95 0 0 0 0 0.94 0 0 0 0 0.9 0.22 0.22 0.22 0 -0.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
+  --desk-bg: #080a09;
+  --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.78 0 0 0 0 0.62 0.1 0.1 0.1 0 -0.14'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
+  --sheet1: #101513;
+  --sheet2: #141a18;
   }
 }
 
@@ -65,6 +73,10 @@ html[data-theme="light"] {
   --danger: #b3261e;
   --code: #f4f1e9;
   --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.3 0 0 0 0 0.23 0 0 0 0 0.13 0.3 0.3 0.3 0 -0.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
+  --desk-bg: #e8ddc7;
+  --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.15 0.28 0.28 0.28 0 -0.41'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
+  --sheet1: #f4efe2;
+  --sheet2: #ece5d4;
 }
 
 html[data-theme="dark"] {
@@ -77,6 +89,10 @@ html[data-theme="dark"] {
   --danger: #ff8a80;
   --code: #121716;
   --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.95 0 0 0 0 0.94 0 0 0 0 0.9 0.22 0.22 0.22 0 -0.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
+  --desk-bg: #080a09;
+  --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.78 0 0 0 0 0.62 0.1 0.1 0.1 0 -0.14'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
+  --sheet1: #101513;
+  --sheet2: #141a18;
 }
 
 /* ── Base ──────────────────────────────────── */
@@ -89,7 +105,9 @@ html[data-theme="dark"] {
 
 html {
   -webkit-text-size-adjust: 100%;
-  background: var(--bg);
+  /* The room: a desk surface the page lies on. */
+  background-color: var(--desk-bg);
+  background-image: var(--desk);
 }
 
 body {
@@ -106,6 +124,13 @@ body {
   /* Uncoated paper: a fine grain of ink specks, tiled over the card. */
   background-color: var(--bg);
   background-image: var(--paper);
+  /* A sheet, not a panel: two slivers of paper underneath and a soft shadow
+     onto the desk. The offsets are small on purpose, so the stack reads as
+     paper thickness rather than a drop shadow. */
+  box-shadow:
+    3px 4px 0 -1px var(--sheet1),
+    6px 8px 0 -2px var(--sheet2),
+    0 30px 64px -34px rgba(58, 40, 16, 0.55);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -405,6 +430,162 @@ html[data-theme="light"] .lamp-halo {
 
   50% {
     stroke-opacity: 0.68;
+  }
+}
+
+/* Turning the lamp on gives the filament a moment to settle: a short,
+   uneven ramp instead of a clean fade. Applied only when switching to light. */
+@keyframes lamp-warm {
+  0% {
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 0.82;
+  }
+
+  28% {
+    opacity: 0.4;
+  }
+
+  40% {
+    opacity: 0.95;
+  }
+
+  50% {
+    opacity: 0.62;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes lamp-shade-warm {
+  0% {
+    fill-opacity: 0;
+  }
+
+  20% {
+    fill-opacity: 0.42;
+  }
+
+  28% {
+    fill-opacity: 0.2;
+  }
+
+  40% {
+    fill-opacity: 0.5;
+  }
+
+  50% {
+    fill-opacity: 0.32;
+  }
+
+  100% {
+    fill-opacity: 0.5;
+  }
+}
+
+#theme-toggle.is-warming .lamp-glow {
+  animation: lamp-warm 0.72s ease-out;
+}
+
+#theme-toggle.is-warming .lamp-shade {
+  animation: lamp-shade-warm 0.72s ease-out;
+}
+
+/* The bead throws a small soft shadow at its side. It moves with the chain
+   because site.js redraws both from the same pull distance. */
+.lamp-chain-shadow {
+  fill: currentColor;
+  opacity: 0.13;
+  filter: blur(1.4px);
+  pointer-events: none;
+}
+
+/* ── Desk monitor ───────────────────────────── */
+
+/* A small idle CRT on the desk. Clicking it boots the terminal. It sits in
+   the unlit part of the room, so the screen is the only thing that glows. */
+.desk-monitor {
+  position: fixed;
+  right: 1.75rem;
+  bottom: 1.5rem;
+  z-index: 15;
+  display: block;
+  width: 104px;
+  color: var(--muted);
+  opacity: 0.55;
+  line-height: 0;
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+.desk-monitor svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.desk-monitor:hover,
+.desk-monitor:focus-visible {
+  opacity: 1;
+  color: var(--fg);
+}
+
+.desk-monitor:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+
+.desk-monitor .monitor-screen {
+  fill: var(--accent);
+  fill-opacity: 0.09;
+  transition: fill-opacity 0.25s ease;
+}
+
+.desk-monitor:hover .monitor-screen,
+.desk-monitor:focus-visible .monitor-screen {
+  fill-opacity: 0.16;
+}
+
+.monitor-prompt {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+
+/* On the way to the terminal the picture collapses to a line, like a CRT
+   switching off. The page change lands before it can visibly finish. */
+@keyframes crt-collapse {
+  0% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+
+  55% {
+    transform: scaleY(0.12);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scaleY(0.02);
+    opacity: 0;
+  }
+}
+
+.desk-monitor.is-booting .monitor-screen-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crt-collapse 0.24s ease-in forwards;
+}
+
+@media (max-width: 1099px) {
+  .desk-monitor {
+    display: none;
   }
 }
 
@@ -1033,7 +1214,10 @@ footer a:hover {
   }
 
   .lamp-chain,
-  .lamp-halo {
+  .lamp-halo,
+  #theme-toggle.is-warming .lamp-glow,
+  #theme-toggle.is-warming .lamp-shade,
+  .desk-monitor.is-booting .monitor-screen-group {
     animation: none !important;
   }
 
@@ -1088,6 +1272,11 @@ footer a:hover {
 
   body {
     background-image: none;
+    box-shadow: none;
+  }
+
+  .desk-monitor {
+    display: none;
   }
 
   body::before {

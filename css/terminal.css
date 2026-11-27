@@ -85,6 +85,37 @@ a {
   animation: screen-flicker 8s infinite;
 }
 
+/* Arriving from the desk monitor: the tube warms up, as if it is the same
+   device that was switched off on the previous page. */
+@keyframes crt-on {
+  0% {
+    transform: scaleY(0.004);
+    opacity: 0;
+    filter: brightness(2.4);
+  }
+
+  40% {
+    transform: scaleY(0.02);
+    opacity: 1;
+    filter: brightness(1.8);
+  }
+
+  70% {
+    filter: brightness(1.15);
+  }
+
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
+body.crt-boot #terminal-mode {
+  transform-origin: center;
+  animation: crt-on 0.38s ease-out;
+}
+
 /* screen glow */
 #terminal-mode::before {
   content: "";
@@ -368,6 +399,9 @@ body.light-mode .term-input-row {
 
 @media (prefers-reduced-motion: reduce) {
   #terminal-mode::after {
+    animation: none;
+  }
+  body.crt-boot #terminal-mode {
     animation: none;
   }
   #term-output {

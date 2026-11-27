@@ -64,6 +64,20 @@
     document.getElementById("theme-checkbox").checked = mode === "light";
   })();
 
+  // Arriving from the desk monitor? Warm the tube up like the same device,
+  // unless the visitor asked for less motion.
+  (function () {
+    try {
+      if (sessionStorage.getItem("term-boot") !== "1") return;
+      sessionStorage.removeItem("term-boot");
+    } catch (e) {
+      return;
+    }
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.body.classList.add("crt-boot");
+    setTimeout(function () { document.body.classList.remove("crt-boot"); }, 460);
+  })();
+
   // Shim the small surface of the old script.js that terminal.js expects.
   window.M3HANK = {
     blogPosts: [],
