@@ -45,6 +45,7 @@
   --sheet1: #f4efe2;
   --sheet2: #ece5d4;
   --device: #171c19;
+  --pcb: #2f7d53;
   --lamp-metal: #171c19;
 }
 
@@ -65,6 +66,7 @@
   --sheet1: #101513;
   --sheet2: #141a18;
   --device: #101614;
+  --pcb: #2a6b47;
   --lamp-metal: #1e2724;
   }
 }
@@ -85,6 +87,7 @@ html[data-theme="light"] {
   --sheet1: #f4efe2;
   --sheet2: #ece5d4;
   --device: #171c19;
+  --pcb: #2f7d53;
   --lamp-metal: #171c19;
 }
 
@@ -104,6 +107,7 @@ html[data-theme="dark"] {
   --sheet1: #101513;
   --sheet2: #141a18;
   --device: #101614;
+  --pcb: #2a6b47;
   --lamp-metal: #1e2724;
 }
 
@@ -730,27 +734,29 @@ html[data-theme="light"] .lamp-halo {
   pointer-events: none;
 }
 
-/* ── Phone on the desk ─────────────────────── */
+/* ── Single-board computer on the desk ───────── */
 
-/* A phone lying face up in the corner of the desk, screen still awake. It is
-   the second way into the terminal: hover wakes the display, a plain click
-   puts it to sleep and the shell takes over. Drawn in the same line language
-   as the lamp, with the small physical details: bezel, punch-hole camera,
-   side buttons, charging cable, cast shadow and a glass sheen. */
-.desk-phone {
+/* A small green single-board computer lies in the corner of the desk, its
+   status display still scrolling a boot log. It is the second way into the
+   terminal: hover wakes the display, a plain click puts it to sleep and the
+   shell takes over. Drawn in the same line language as the lamp, with the
+   details the real board has: forty-pin header, four brass mounting holes,
+   micro-USB and mini-HDMI ports, a USB adapter in the end, and the white
+   cable trailing off the front edge. */
+.desk-pi {
   position: fixed;
   right: 1.9rem;
   bottom: 1.35rem;
   z-index: 15;
   display: block;
-  width: 116px;
+  width: 128px;
   color: var(--muted);
   opacity: 1;
   line-height: 0;
-  transition: opacity 0.25s ease, color 0.25s ease;
+  transition: opacity 0.25s ease;
 }
 
-.desk-phone svg {
+.desk-pi svg {
   display: block;
   width: 100%;
   height: auto;
@@ -759,121 +765,200 @@ html[data-theme="light"] .lamp-halo {
   transform: rotate(-7deg);
 }
 
-.desk-phone:hover,
-.desk-phone:focus-visible {
-  opacity: 1;
-  color: var(--fg);
-}
-
-.desk-phone:focus-visible {
+.desk-pi:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 8px;
-  border-radius: 16px;
+  border-radius: 8px;
 }
 
-/* A device lying on the desk is a dark glass slab in any light, so the body
-   does not follow the theme, only its rim and screen do. */
-.desk-phone .phone-body {
-  fill: var(--device);
+/* The board keeps its own colours in either theme, the way a real PCB does;
+   only the cable is dimmed after dark so it does not glow off the desk. */
+.desk-pi .pi-board {
+  fill: var(--pcb);
 }
 
-.desk-phone .phone-glass-edge {
-  stroke-width: 1.1;
+/* A sliver of board edge under the top face, so it reads as a few
+   millimetres of fibreglass rather than a sticker. */
+.desk-pi .pi-board-thickness {
+  fill: #1d5337;
+}
+
+.desk-pi .pi-board-edge {
+  stroke: #fff;
+  stroke-opacity: 0.1;
+  stroke-width: 1.2;
+}
+
+.desk-pi .pi-shadow {
+  fill: #000;
+  opacity: 0.22;
+}
+
+.desk-pi .pi-header {
+  fill: #141a16;
+}
+
+.desk-pi .pi-pin {
+  fill: #8b938b;
   opacity: 0.4;
 }
 
-/* The display is the dark glass with a thin wash of accent, which wakes up on
-   hover. Overflow from the prompt gives it the glow. */
-.desk-phone .phone-screen {
-  fill: var(--accent);
-  fill-opacity: 0.05;
-  transition: fill-opacity 0.3s ease;
+.desk-pi .pi-hole {
+  fill: #c9a84c;
 }
 
-.desk-phone:hover .phone-screen,
-.desk-phone:focus-visible .phone-screen {
-  fill-opacity: 0.13;
+.desk-pi .pi-hole-inner {
+  fill: #0c100d;
 }
 
-.desk-phone .phone-halo {
-  fill: var(--accent);
-  opacity: 0.08;
-  transition: opacity 0.3s ease;
+.desk-pi .pi-module {
+  fill: #121714;
+  stroke: #2b332c;
+  stroke-width: 0.8;
 }
 
-.desk-phone:hover .phone-halo,
-.desk-phone:focus-visible .phone-halo {
-  opacity: 0.16;
+.desk-pi .pi-screen {
+  fill: #050807;
 }
 
-.desk-phone .phone-shadow {
-  fill: #000;
-  opacity: 0.2;
-}
-
-.desk-phone .phone-reflection {
+.desk-pi .pi-sheen {
   fill: #fff;
-  opacity: 0.07;
+  opacity: 0.045;
+}
+
+.desk-pi .pi-chip {
+  fill: #121714;
+}
+
+.desk-pi .pi-cap {
+  fill: #cfd6cf;
+  opacity: 0.5;
+}
+
+.desk-pi .pi-silk {
+  fill: #eaf3ea;
+  opacity: 0.32;
+}
+
+.desk-pi .pi-port {
+  fill: url(#pi-metal);
+}
+
+.desk-pi .pi-port-hole {
+  fill: #262b27;
+  opacity: 0.65;
+}
+
+.desk-pi .pi-adapter-body {
+  fill: #e2e3dd;
+}
+
+.desk-pi .pi-usb-shell {
+  fill: url(#pi-metal);
+}
+
+.desk-pi .pi-usb-slot {
+  fill: #1c211d;
+  opacity: 0.6;
+}
+
+/* The boot log sits at a low brightness until the board is woken, like an
+   OLED with a long sleep timer. Overflow from the glow gives it life. */
+.desk-pi .pi-bootlog {
+  fill: #d8f2e0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 3.1px;
+  letter-spacing: -0.12px;
+  opacity: 0.78;
   transition: opacity 0.3s ease;
 }
 
-.desk-phone:hover .phone-reflection,
-.desk-phone:focus-visible .phone-reflection {
-  opacity: 0.11;
-}
-
-.desk-phone .phone-prompt {
-  stroke: var(--accent);
-  stroke-width: 1.7;
-  opacity: 0.8;
-  transition: opacity 0.3s ease;
-}
-
-.desk-phone:hover .phone-prompt,
-.desk-phone:focus-visible .phone-prompt {
+.desk-pi:hover .pi-bootlog,
+.desk-pi:focus-visible .pi-bootlog {
   opacity: 1;
 }
 
-.desk-phone .phone-ui {
-  stroke: var(--accent);
-  opacity: 0.3;
+.desk-pi .pi-cursor {
+  fill: #d8f2e0;
+  animation: pi-blink 1.15s steps(1) infinite;
+}
+
+.desk-pi .pi-halo {
+  fill: var(--accent);
+  opacity: 0.1;
   transition: opacity 0.3s ease;
 }
 
-.desk-phone:hover .phone-ui,
-.desk-phone:focus-visible .phone-ui {
-  opacity: 0.45;
+.desk-pi:hover .pi-halo,
+.desk-pi:focus-visible .pi-halo {
+  opacity: 0.2;
 }
 
-.desk-phone .phone-camera {
-  fill: var(--device);
-  stroke-width: 1.1;
-  stroke-opacity: 0.5;
+.desk-pi .pi-cable-shadow {
+  stroke: #000;
+  stroke-opacity: 0.22;
+  stroke-width: 8;
+  stroke-linecap: round;
 }
 
-.desk-phone .phone-button {
-  stroke-width: 1.4;
-  opacity: 0.75;
+.desk-pi .pi-cable {
+  stroke: #f2efe5;
+  stroke-width: 6.6;
+  stroke-linecap: round;
+  opacity: 0.9;
 }
 
-.desk-phone .phone-cable {
-  stroke-width: 1.5;
-  opacity: 0.45;
+.desk-pi .pi-cable-boot {
+  fill: #d8d4c8;
 }
 
-/* A phone does not collapse to a line. It flickers and goes dark, like the
-   lock screen just before the shell takes over. */
-@keyframes phone-off {
+.desk-pi .pi-cable-conn {
+  fill: #f2efe5;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .desk-pi .pi-cable {
+    opacity: 0.55;
+  }
+
+  html:not([data-theme="light"]) .desk-pi .pi-cable-conn {
+    fill: #c9c6bb;
+  }
+}
+
+html[data-theme="dark"] .desk-pi .pi-cable {
+  opacity: 0.55;
+}
+
+html[data-theme="dark"] .desk-pi .pi-cable-conn {
+  fill: #c9c6bb;
+}
+
+@keyframes pi-blink {
+  0%,
+  49% {
+    opacity: 0.95;
+  }
+
+  50%,
+  100% {
+    opacity: 0.1;
+  }
+}
+
+/* The display does not collapse to a line. It flickers and goes dark, like
+   the log catching up just before the shell takes over. */
+@keyframes pi-off {
   0% {
     opacity: 1;
   }
 
   30% {
-    opacity: 0.22;
+    opacity: 0.24;
   }
 
-  50% {
-    opacity: 0.75;
+  55% {
+    opacity: 0.78;
   }
 
   100% {
@@ -881,7 +966,7 @@ html[data-theme="light"] .lamp-halo {
   }
 }
 
-@keyframes phone-halo-off {
+@keyframes pi-halo-off {
   0% {
     opacity: 0.1;
   }
@@ -891,16 +976,16 @@ html[data-theme="light"] .lamp-halo {
   }
 }
 
-.desk-phone.is-booting .phone-screen-group {
-  animation: phone-off 0.26s ease-in forwards;
+.desk-pi.is-booting .pi-screen-group {
+  animation: pi-off 0.26s ease-in forwards;
 }
 
-.desk-phone.is-booting .phone-halo {
-  animation: phone-halo-off 0.26s ease-in forwards;
+.desk-pi.is-booting .pi-halo {
+  animation: pi-halo-off 0.26s ease-in forwards;
 }
 
 @media (max-width: 1099px) {
-  .desk-phone {
+  .desk-pi {
     display: none;
   }
 }
@@ -1672,8 +1757,9 @@ footer a:hover {
   .lamp-halo,
   #theme-toggle.is-warming .lamp-glow,
   #theme-toggle.is-warming .lamp-shade,
-  .desk-phone.is-booting .phone-screen-group,
-  .desk-phone.is-booting .phone-halo {
+  .desk-pi.is-booting .pi-screen-group,
+  .desk-pi.is-booting .pi-halo,
+  .desk-pi .pi-cursor {
     animation: none !important;
   }
 
@@ -1738,7 +1824,7 @@ footer a:hover {
     box-shadow: none;
   }
 
-  .desk-phone {
+  .desk-pi {
     display: none;
   }
 

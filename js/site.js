@@ -272,61 +272,137 @@
   }
 })();
 
-// A phone lies face up in the corner of the desk on wide screens, screen still
-// awake. It is a second way into the terminal, so it is a real link: modified
-// clicks and middle clicks behave normally, and only a plain click puts the
-// screen to sleep before the shell takes over.
+// A small single-board computer lies in the corner of the desk on wide
+// screens, its status display still scrolling a boot log. It is a second way
+// into the terminal, so it is a real link: modified clicks and middle clicks
+// behave normally, and only a plain click puts the display to sleep before
+// the shell takes over.
 (() => {
   if (document.body.classList.contains('term-mode')) return;
 
   const link = document.createElement('a');
-  link.className = 'desk-phone';
+  link.className = 'desk-pi';
   link.href = '/terminal/';
   link.setAttribute('aria-label', 'Open the terminal');
   link.title = 'Open the terminal';
   link.innerHTML = `
-    <svg viewBox="0 0 120 200" fill="none" stroke="currentColor" stroke-width="1.8"
-         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 180 144" fill="none" aria-hidden="true">
       <defs>
-        <filter id="phone-soft" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="3"/>
+        <filter id="pi-soft" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.5"/>
         </filter>
-        <filter id="phone-glow" x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="7"/>
+        <filter id="pi-glow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="8"/>
         </filter>
-        <clipPath id="phone-glass">
-          <rect x="30" y="22" width="62" height="140" rx="11"/>
+        <linearGradient id="pi-metal" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e2e5df"/>
+          <stop offset="0.45" stop-color="#aab0aa"/>
+          <stop offset="1" stop-color="#7d837e"/>
+        </linearGradient>
+        <pattern id="pi-pinholes" x="31" y="9" width="5.1" height="14"
+                 patternUnits="userSpaceOnUse">
+          <circle class="pi-pin" cx="2.55" cy="4.2" r="0.72"/>
+          <circle class="pi-pin" cx="2.55" cy="9.8" r="0.72"/>
+        </pattern>
+        <clipPath id="pi-screen-clip">
+          <rect x="42" y="34" width="80" height="44" rx="1.5"/>
         </clipPath>
       </defs>
 
-      <!-- shadow and screen light on the desk -->
-      <rect class="phone-shadow" x="28" y="21" width="74" height="152" rx="18"
-            filter="url(#phone-soft)"/>
-      <rect class="phone-halo" x="23" y="14" width="74" height="152" rx="18"
-            filter="url(#phone-glow)"/>
+      <!-- shadow and display light on the desk -->
+      <rect class="pi-shadow" x="10" y="14" width="152" height="108" rx="8"
+            filter="url(#pi-soft)"/>
+      <rect class="pi-shadow" x="158" y="56" width="20" height="30" rx="3"
+            filter="url(#pi-soft)"/>
+      <ellipse class="pi-halo" cx="82" cy="56" rx="58" ry="34"
+               filter="url(#pi-glow)"/>
 
-      <!-- body, glass, side buttons -->
-      <rect class="phone-body" x="23" y="14" width="74" height="152" rx="18"/>
-      <rect class="phone-glass-edge" x="27" y="18" width="66" height="144" rx="15"/>
-      <path class="phone-button" d="M21 52v12M21 70v20M99 58v24"/>
+      <!-- board -->
+      <rect class="pi-board-thickness" x="7.5" y="10" width="152" height="108" rx="6"/>
+      <rect class="pi-board" x="6" y="8" width="152" height="108" rx="6"/>
+      <rect class="pi-board-edge" x="7" y="9" width="150" height="106" rx="5.2"/>
 
-      <!-- display -->
-      <g class="phone-screen-group">
-        <rect class="phone-screen" x="30" y="22" width="62" height="140" rx="11"
-              stroke="none"/>
-        <g clip-path="url(#phone-glass)">
-          <path class="phone-reflection" d="M30 44L92 14v22L30 66z" stroke="none"/>
-          <path class="phone-ui" d="M38 31h7M80 31h6"/>
-          <path class="phone-prompt" d="M48 90l8 7-8 7M61 104h12"/>
-          <path class="phone-ui" d="M42 118h38M42 124h28M42 130h34"/>
-          <path class="phone-ui" d="M52 153h18"/>
+      <!-- forty-pin header along the top edge -->
+      <rect class="pi-header" x="26" y="9" width="112" height="14" rx="1"/>
+      <rect x="31" y="9" width="102" height="14" fill="url(#pi-pinholes)"/>
+
+      <!-- chips and passives -->
+      <rect class="pi-chip" x="130" y="30" width="20" height="16" rx="0.8"/>
+      <rect class="pi-chip" x="126" y="84" width="20" height="14" rx="0.8"/>
+      <rect class="pi-chip" x="12" y="82" width="20" height="16" rx="0.8"/>
+      <rect class="pi-chip" x="12" y="30" width="12" height="10" rx="0.6"/>
+      <g class="pi-cap">
+        <circle cx="36" cy="106" r="1.1"/>
+        <circle cx="50" cy="107" r="1.1"/>
+        <circle cx="112" cy="106" r="1.1"/>
+        <circle cx="134" cy="54" r="1"/>
+        <circle cx="150" cy="60" r="1"/>
+        <circle cx="22" cy="46" r="0.9"/>
+        <circle cx="24" cy="72" r="0.9"/>
+      </g>
+
+      <!-- silkscreen -->
+      <g class="pi-silk" font-family="JetBrains Mono, monospace" font-size="2.4">
+        <text x="10" y="76">RASPBERRY PI</text>
+        <text x="63" y="110">HDMI</text>
+        <text x="95" y="110">PWR</text>
+      </g>
+
+      <!-- mounting holes -->
+      <g>
+        <circle class="pi-hole" cx="16" cy="20" r="4.4"/>
+        <circle class="pi-hole-inner" cx="16" cy="20" r="2.1"/>
+        <circle class="pi-hole" cx="148" cy="20" r="4.4"/>
+        <circle class="pi-hole-inner" cx="148" cy="20" r="2.1"/>
+        <circle class="pi-hole" cx="16" cy="104" r="4.4"/>
+        <circle class="pi-hole-inner" cx="16" cy="104" r="2.1"/>
+        <circle class="pi-hole" cx="148" cy="104" r="4.4"/>
+        <circle class="pi-hole-inner" cx="148" cy="104" r="2.1"/>
+      </g>
+
+      <!-- microSD, micro-USB, mini-HDMI -->
+      <rect class="pi-port" x="30" y="110.5" width="26" height="5.6" rx="0.8"/>
+      <rect class="pi-port-hole" x="33" y="112.4" width="19" height="1.4" rx="0.4"/>
+      <rect class="pi-port" x="0.5" y="52" width="8" height="14" rx="1.2"/>
+      <rect class="pi-port-hole" x="1.8" y="54.5" width="4" height="9" rx="0.6"/>
+      <rect class="pi-port" x="62" y="112" width="26" height="9" rx="1"/>
+      <rect class="pi-port-hole" x="66" y="116.4" width="18" height="3.4" rx="0.5"/>
+      <rect class="pi-port" x="94" y="112" width="17" height="9" rx="1"/>
+
+      <!-- USB adapter in the right edge -->
+      <rect class="pi-adapter-body" x="156" y="50" width="13" height="38" rx="2"/>
+      <rect class="pi-usb-shell" x="160" y="55" width="17" height="28" rx="1.5"/>
+      <rect class="pi-usb-slot" x="169.5" y="61" width="7" height="16" rx="0.8"/>
+
+      <!-- status display -->
+      <g class="pi-screen-group">
+        <rect class="pi-module" x="36" y="28" width="92" height="56" rx="2.5"/>
+        <rect class="pi-screen" x="42" y="34" width="80" height="44" rx="1.5"/>
+        <g clip-path="url(#pi-screen-clip)">
+          <path class="pi-sheen" d="M42 76L122 38v12L42 88z"/>
+          <text class="pi-bootlog">
+            <tspan x="44" y="41">b.3311513] g_ether gadget: high speed</tspan>
+            <tspan x="44" y="44.05">b.3311520] usb0: MAC 0a:48:0a:ab</tspan>
+            <tspan x="44" y="47.1">b.3311424] g_ether gadget: ttyGS0</tspan>
+            <tspan x="44" y="50.15">1..d0a3d7</tspan>
+            <tspan x="44" y="53.2">b.3311786] g_ether gadget: Ethernet</tspan>
+            <tspan x="44" y="56.25">adapter: version: RNDIS/Ethernet</tspan>
+            <tspan x="44" y="59.3">b.3311803] g_ether gadget: g_ether r</tspan>
+            <tspan x="44" y="62.35">eady</tspan>
+            <tspan x="44" y="65.4">0.7705701] dwc2 20980000.usb: new de</tspan>
+            <tspan x="44" y="68.45">vice, high-speed</tspan>
+            <tspan x="44" y="71.5">Started systemd-networkd.service</tspan>
+            <tspan x="44" y="74.55">Network configuration.</tspan>
+          </text>
+          <rect class="pi-cursor" x="84" y="72.4" width="2.2" height="2.5"/>
         </g>
       </g>
 
-      <!-- punch-hole camera and charging cable -->
-      <circle class="phone-camera" cx="61" cy="27.5" r="1.8"/>
-      <path class="phone-ui" d="M54 163h12"/>
-      <path class="phone-cable" d="M60 166v7c0 9 5 14 13 16 9 2 17 4 25 8"/>
+      <!-- the cable trailing off the front edge -->
+      <rect class="pi-cable-conn" x="95" y="114" width="15" height="10" rx="1.5"/>
+      <rect class="pi-cable-boot" x="93" y="122" width="19" height="13" rx="3"/>
+      <path class="pi-cable-shadow" d="M102.5 133v2c0 4 2 6 6 7l13 2"/>
+      <path class="pi-cable" d="M102.5 132v2c0 4 2 6 6 7l13 2"/>
     </svg>`;
 
   link.addEventListener('click', (event) => {
