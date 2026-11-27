@@ -507,6 +507,9 @@ class TerminalEngine {
 
     this._renderPrompt()
     this._scrollBottom()
+    // Let desktop visitors type straight away; on touch, wait for a tap so
+    // the on-screen keyboard does not cover the boot output.
+    if (window.matchMedia('(pointer: fine)').matches) this.focus()
   }
 
   // ─── RENDERING ───

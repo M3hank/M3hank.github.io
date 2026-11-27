@@ -31,66 +31,89 @@
     try { localStorage.setItem('ctf-solved', JSON.stringify([...solved])); } catch {}
   };
 
-  const render = () => {
-    list.innerHTML = '';
+  const updateProgress = () => {
     progress.textContent = `found ${solved.size} / ${FLAGS.length}`;
+  };
 
-    FLAGS.forEach(({ id, value }) => {
-      const done = solved.has(id);
+  const makeForm = (id, done) => {
+    const form = document.createElement('form');
+    form.className = 'ctf-form';
+    form.innerHTML = done
+      ? '<input value="••••••••" disabled aria-label="flag already solved"><button type="button" disabled>solved</button>'
+      : '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="CTF{...}"><button type="submit">submit</button>';
 
-      const li = document.createElement('li');
-      const label = document.createElement('span');
-      label.className = 'ctf-flag' + (done ? ' solved' : '');
-      label.textContent = `flag ${id}`;
+    if (!done) {
+      form.querySelector('input').setAttribute('aria-labelledby', `ctf-label-${id}`);
+    }
+    return form;
+  };
 
-      const status = document.createElement('p');
-      status.className = 'ctf-status';
-      if (done) {
-        status.classList.add('ok');
-        status.textContent = 'already solved';
-      }
+  const makeRow = ({ id, value }) => {
+    const done = solved.has(id);
 
-      const form = document.createElement('form');
-      form.className = 'ctf-form';
-      form.innerHTML = done
-        ? '<input value="••••••••" disabled aria-label="flag already solved"><button type="button" disabled>solved</button>'
-        : '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="CTF{...}" aria-label="flag input"><button type="submit">submit</button>';
+    const li = document.createElement('li');
+    li.dataset.id = id;
 
-      const wrap = document.createElement('div');
-      wrap.append(label, status);
+    const wrap = document.createElement('div');
+    const label = document.createElement('span');
+    label.id = `ctf-label-${id}`;
+    label.className = 'ctf-flag' + (done ? ' solved' : '');
+    label.textContent = `flag ${id}`;
 
-      li.append(wrap, form);
-      list.appendChild(li);
+    const status = document.createElement('p');
+    status.className = 'ctf-status';
+    status.setAttribute('role', 'status');
+    if (done) {
+      status.classList.add('ok');
+      status.textContent = 'already solved';
+    }
 
-      if (done) return;
+    wrap.append(label, status);
 
-      const input = form.querySelector('input');
-      const button = form.querySelector('button');
+    const form = makeForm(id, done);
+    li.append(wrap, form);
 
+    if (!done) {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        const input = form.querySelector('input');
         const guess = input.value.trim();
         if (!guess) return;
 
         if (guess.toLowerCase() === value.toLowerCase()) {
           solved.add(id);
           save();
+          label.classList.add('solved');
           status.textContent = 'correct';
           status.className = 'ctf-status ok';
-          render();
-        } else {
-          status.textContent = 'wrong flag';
-          status.className = 'ctf-status no';
-          input.select();
-          setTimeout(() => {
-            if (status.textContent === 'wrong flag') {
-              status.textContent = '';
-              status.className = 'ctf-status';
-            }
-          }, 2000);
+          // Replace only this form, so answers in the other fields survive.
+          form.replaceWith(makeForm(id, true));
+          updateProgress();
+
+          const next = list.querySelector('.ctf-form input:not([disabled])');
+          if (next) next.focus();
+          return;
         }
+
+        status.textContent = 'wrong flag';
+        status.className = 'ctf-status no';
+        input.select();
+        setTimeout(() => {
+          if (status.textContent === 'wrong flag') {
+            status.textContent = '';
+            status.className = 'ctf-status';
+          }
+        }, 2000);
       });
-    });
+    }
+
+    return li;
+  };
+
+  const render = () => {
+    list.innerHTML = '';
+    updateProgress();
+    FLAGS.forEach((flag) => list.appendChild(makeRow(flag)));
   };
 
   render();

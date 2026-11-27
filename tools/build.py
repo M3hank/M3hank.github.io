@@ -76,7 +76,27 @@ def post_list(posts: list[dict]) -> str:
     return '  <ul class="posts">\n' + "".join(post_item(p) for p in posts) + "  </ul>\n"
 
 
-def inject(path: Path, name: str, body: str) -> None:
+def post_nav(older: dict | None, newer: dict | None) -> str:
+    links = []
+    if older:
+        links.append(
+            f'    <a class="prev" href="/writing/{older["slug"]}/">'
+            '<span class="dir">← older</span> '
+            f'<span class="title">{html.escape(older["title"])}</span></a>'
+        )
+    if newer:
+        links.append(
+            f'    <a class="next" href="/writing/{newer["slug"]}/">'
+            '<span class="dir">newer →</span> '
+            f'<span class="title">{html.escape(newer["title"])}</span></a>'
+        )
+    if not links:
+        return ""
+    return '  <nav class="post-nav" aria-label="More posts">\n' + "\n".join(links) + "\n  </nav>\n"
+
+
+def inject(path: Path, name: str, body: str, required: bool = True) -> None:
+    display = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
     text = path.read_text()
     # Consume everything up to the indentation of the end marker, so a second
     # run replaces the same span and does not add a blank line each time.
@@ -85,7 +105,10 @@ def inject(path: Path, name: str, body: str) -> None:
         re.DOTALL,
     )
     if not pattern.search(text):
-        fail(f"{path.relative_to(ROOT)} is missing the build:{name} markers")
+        if not required:
+            print(f"build: {display} has no build:{name} markers, skipped", file=sys.stderr)
+            return
+        fail(f"{display} is missing the build:{name} markers")
     text = pattern.sub(lambda m: m.group(1) + body.rstrip("\n") + "\n" + m.group(2), text, count=1)
     path.write_text(text)
 
@@ -153,10 +176,21 @@ def main() -> None:
 
     inject(ROOT / "writing/index.html", "writing", writing_body)
     inject(ROOT / "index.html", "latest", post_list(posts[:3]))
+
+    for i, post in enumerate(posts):
+        older = posts[i + 1] if i + 1 < len(posts) else None
+        newer = posts[i - 1] if i > 0 else None
+        inject(
+            ROOT / "writing" / post["slug"] / "index.html",
+            "postnav",
+            post_nav(older, newer),
+            required=False,
+        )
+
     write_feed(posts)
     write_sitemap(posts)
 
-    print(f"build: {len(posts)} post(s); wrote writing list, latest list, feed.xml, sitemap.xml")
+    print(f"build: {len(posts)} post(s); wrote lists, post navigation, feed.xml, sitemap.xml")
 
 
 if __name__ == "__main__":
