@@ -1017,13 +1017,19 @@ body::before {
   }
 }
 
+/* The cone fades out as the room darkens, but it has to arrive with the light
+   theme in the same frame. The paper and the desk swap instantly, so fading
+   the cone in over half a second left the sheet sitting unshaded in full light
+   first: a white blink on every switch. */
 html[data-theme="light"] body:not(.term-mode)::before {
   opacity: 1;
+  transition: none;
 }
 
 @media (prefers-color-scheme: light) {
   html:not([data-theme="dark"]) body:not(.term-mode)::before {
     opacity: 1;
+    transition: none;
   }
 }
 
