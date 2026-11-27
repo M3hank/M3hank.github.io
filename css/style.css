@@ -972,12 +972,16 @@ main:focus {
 body {
   --light-x: calc(100% - 38px);
   --light-y: 84px;
+  /* Turns the whole cone about the apex. Zero aims the bright sector down and
+     a little left, which suits the narrow layout where the lamp sits on the
+     card's corner; wide screens turn it further left onto the sheet. */
+  --light-aim: 0deg;
   --light-cone:
     rgba(92, 60, 16, 0.5) 0deg,
     rgba(92, 60, 16, 0.5) 172deg,
     rgba(92, 60, 16, 0.22) 183deg,
-    rgba(255, 208, 132, 0.2) 194deg,
-    rgba(255, 208, 132, 0.2) 230deg,
+    rgba(255, 208, 132, 0.26) 194deg,
+    rgba(255, 208, 132, 0.26) 230deg,
     rgba(92, 60, 16, 0.22) 242deg,
     rgba(92, 60, 16, 0.5) 251deg,
     rgba(92, 60, 16, 0.5) 360deg;
@@ -998,7 +1002,10 @@ body::before {
       rgba(255, 214, 146, 0.1) 44%,
       rgba(255, 224, 176, 0) 76%
     ),
-    conic-gradient(from 0deg at var(--light-x) var(--light-y), var(--light-cone));
+    conic-gradient(
+      from var(--light-aim) at var(--light-x) var(--light-y),
+      var(--light-cone)
+    );
 }
 
 @media (min-width: 1100px) {
@@ -1007,6 +1014,9 @@ body::before {
   body {
     --light-x: calc(100vw - 80px);
     --light-y: 76px;
+    /* The lamp stands a few hundred pixels right of the sheet, so turn the
+       beam off the desk it used to cross and lay it over the page. */
+    --light-aim: 28deg;
   }
 
   body::before {
