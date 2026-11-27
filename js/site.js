@@ -271,27 +271,61 @@
   }
 })();
 
-// A small CRT sits on the desk on wide screens. It is a second way into the
-// terminal, so it is a real link: modified clicks and middle clicks behave
-// normally, and only a plain click plays the switch-off animation.
+// A phone lies face up in the corner of the desk on wide screens, screen still
+// awake. It is a second way into the terminal, so it is a real link: modified
+// clicks and middle clicks behave normally, and only a plain click puts the
+// screen to sleep before the shell takes over.
 (() => {
   if (document.body.classList.contains('term-mode')) return;
 
   const link = document.createElement('a');
-  link.className = 'desk-monitor';
+  link.className = 'desk-phone';
   link.href = '/terminal/';
   link.setAttribute('aria-label', 'Open the terminal');
   link.title = 'Open the terminal';
   link.innerHTML = `
-    <svg viewBox="0 0 104 92" fill="none" stroke="currentColor" stroke-width="1.8"
+    <svg viewBox="0 0 120 200" fill="none" stroke="currentColor" stroke-width="1.8"
          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <rect x="6" y="4" width="92" height="62" rx="7"/>
-      <g class="monitor-screen-group">
-        <rect class="monitor-screen" x="13" y="11" width="78" height="48" rx="3" stroke="none"/>
-        <path class="monitor-prompt" d="M23 27l7 6-7 6M36 39h10"/>
+      <defs>
+        <filter id="phone-soft" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3"/>
+        </filter>
+        <filter id="phone-glow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="7"/>
+        </filter>
+        <clipPath id="phone-glass">
+          <rect x="30" y="22" width="62" height="140" rx="11"/>
+        </clipPath>
+      </defs>
+
+      <!-- shadow and screen light on the desk -->
+      <rect class="phone-shadow" x="28" y="21" width="74" height="152" rx="18"
+            filter="url(#phone-soft)"/>
+      <rect class="phone-halo" x="23" y="14" width="74" height="152" rx="18"
+            filter="url(#phone-glow)"/>
+
+      <!-- body, glass, side buttons -->
+      <rect class="phone-body" x="23" y="14" width="74" height="152" rx="18"/>
+      <rect class="phone-glass-edge" x="27" y="18" width="66" height="144" rx="15"/>
+      <path class="phone-button" d="M21 52v12M21 70v20M99 58v24"/>
+
+      <!-- display -->
+      <g class="phone-screen-group">
+        <rect class="phone-screen" x="30" y="22" width="62" height="140" rx="11"
+              stroke="none"/>
+        <g clip-path="url(#phone-glass)">
+          <path class="phone-reflection" d="M30 44L92 14v22L30 66z" stroke="none"/>
+          <path class="phone-ui" d="M38 31h7M80 31h6"/>
+          <path class="phone-prompt" d="M48 90l8 7-8 7M61 104h12"/>
+          <path class="phone-ui" d="M42 118h38M42 124h28M42 130h34"/>
+          <path class="phone-ui" d="M52 153h18"/>
+        </g>
       </g>
-      <path d="M42 66v10h20V66"/>
-      <ellipse cx="52" cy="84" rx="26" ry="4"/>
+
+      <!-- punch-hole camera and charging cable -->
+      <circle class="phone-camera" cx="61" cy="27.5" r="1.8"/>
+      <path class="phone-ui" d="M54 163h12"/>
+      <path class="phone-cable" d="M60 166v7c0 9 5 14 13 16 9 2 17 4 25 8"/>
     </svg>`;
 
   link.addEventListener('click', (event) => {

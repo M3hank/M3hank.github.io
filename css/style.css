@@ -43,6 +43,7 @@
   --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.15 0.28 0.28 0.28 0 -0.41'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
   --sheet1: #f4efe2;
   --sheet2: #ece5d4;
+  --device: #171c19;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -60,6 +61,7 @@
   --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.78 0 0 0 0 0.62 0.1 0.1 0.1 0 -0.14'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
   --sheet1: #101513;
   --sheet2: #141a18;
+  --device: #101614;
   }
 }
 
@@ -77,6 +79,7 @@ html[data-theme="light"] {
   --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.15 0.28 0.28 0.28 0 -0.41'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
   --sheet1: #f4efe2;
   --sheet2: #ece5d4;
+  --device: #171c19;
 }
 
 html[data-theme="dark"] {
@@ -93,6 +96,7 @@ html[data-theme="dark"] {
   --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.78 0 0 0 0 0.62 0.1 0.1 0.1 0 -0.14'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
   --sheet1: #101513;
   --sheet2: #141a18;
+  --device: #101614;
 }
 
 /* ── Base ──────────────────────────────────── */
@@ -504,87 +508,177 @@ html[data-theme="light"] .lamp-halo {
   pointer-events: none;
 }
 
-/* ── Desk monitor ───────────────────────────── */
+/* ── Phone on the desk ─────────────────────── */
 
-/* A small idle CRT on the desk. Clicking it boots the terminal. It sits in
-   the unlit part of the room, so the screen is the only thing that glows. */
-.desk-monitor {
+/* A phone lying face up in the corner of the desk, screen still awake. It is
+   the second way into the terminal: hover wakes the display, a plain click
+   puts it to sleep and the shell takes over. Drawn in the same line language
+   as the lamp, with the small physical details: bezel, punch-hole camera,
+   side buttons, charging cable, cast shadow and a glass sheen. */
+.desk-phone {
   position: fixed;
-  right: 1.75rem;
-  bottom: 1.5rem;
+  right: 1.9rem;
+  bottom: 1.35rem;
   z-index: 15;
   display: block;
-  width: 104px;
+  width: 116px;
   color: var(--muted);
-  opacity: 0.55;
+  opacity: 1;
   line-height: 0;
   transition: opacity 0.25s ease, color 0.25s ease;
 }
 
-.desk-monitor svg {
+.desk-phone svg {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
+  /* Set down by hand rather than aligned to a grid. */
+  transform: rotate(-7deg);
 }
 
-.desk-monitor:hover,
-.desk-monitor:focus-visible {
+.desk-phone:hover,
+.desk-phone:focus-visible {
   opacity: 1;
   color: var(--fg);
 }
 
-.desk-monitor:focus-visible {
+.desk-phone:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 6px;
+  outline-offset: 8px;
+  border-radius: 16px;
 }
 
-.desk-monitor .monitor-screen {
+/* A device lying on the desk is a dark glass slab in any light, so the body
+   does not follow the theme, only its rim and screen do. */
+.desk-phone .phone-body {
+  fill: var(--device);
+}
+
+.desk-phone .phone-glass-edge {
+  stroke-width: 1.1;
+  opacity: 0.4;
+}
+
+/* The display is the dark glass with a thin wash of accent, which wakes up on
+   hover. Overflow from the prompt gives it the glow. */
+.desk-phone .phone-screen {
   fill: var(--accent);
-  fill-opacity: 0.09;
-  transition: fill-opacity 0.25s ease;
+  fill-opacity: 0.05;
+  transition: fill-opacity 0.3s ease;
 }
 
-.desk-monitor:hover .monitor-screen,
-.desk-monitor:focus-visible .monitor-screen {
-  fill-opacity: 0.16;
+.desk-phone:hover .phone-screen,
+.desk-phone:focus-visible .phone-screen {
+  fill-opacity: 0.13;
 }
 
-.monitor-prompt {
+.desk-phone .phone-halo {
+  fill: var(--accent);
+  opacity: 0.08;
+  transition: opacity 0.3s ease;
+}
+
+.desk-phone:hover .phone-halo,
+.desk-phone:focus-visible .phone-halo {
+  opacity: 0.16;
+}
+
+.desk-phone .phone-shadow {
+  fill: #000;
+  opacity: 0.2;
+}
+
+.desk-phone .phone-reflection {
+  fill: #fff;
+  opacity: 0.07;
+  transition: opacity 0.3s ease;
+}
+
+.desk-phone:hover .phone-reflection,
+.desk-phone:focus-visible .phone-reflection {
+  opacity: 0.11;
+}
+
+.desk-phone .phone-prompt {
   stroke: var(--accent);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.7;
+  stroke-width: 1.7;
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
 }
 
-/* On the way to the terminal the picture collapses to a line, like a CRT
-   switching off. The page change lands before it can visibly finish. */
-@keyframes crt-collapse {
+.desk-phone:hover .phone-prompt,
+.desk-phone:focus-visible .phone-prompt {
+  opacity: 1;
+}
+
+.desk-phone .phone-ui {
+  stroke: var(--accent);
+  opacity: 0.3;
+  transition: opacity 0.3s ease;
+}
+
+.desk-phone:hover .phone-ui,
+.desk-phone:focus-visible .phone-ui {
+  opacity: 0.45;
+}
+
+.desk-phone .phone-camera {
+  fill: var(--device);
+  stroke-width: 1.1;
+  stroke-opacity: 0.5;
+}
+
+.desk-phone .phone-button {
+  stroke-width: 1.4;
+  opacity: 0.75;
+}
+
+.desk-phone .phone-cable {
+  stroke-width: 1.5;
+  opacity: 0.45;
+}
+
+/* A phone does not collapse to a line. It flickers and goes dark, like the
+   lock screen just before the shell takes over. */
+@keyframes phone-off {
   0% {
-    transform: scaleY(1);
     opacity: 1;
   }
 
-  55% {
-    transform: scaleY(0.12);
-    opacity: 1;
+  30% {
+    opacity: 0.22;
+  }
+
+  50% {
+    opacity: 0.75;
   }
 
   100% {
-    transform: scaleY(0.02);
     opacity: 0;
   }
 }
 
-.desk-monitor.is-booting .monitor-screen-group {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: crt-collapse 0.24s ease-in forwards;
+@keyframes phone-halo-off {
+  0% {
+    opacity: 0.1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.desk-phone.is-booting .phone-screen-group {
+  animation: phone-off 0.26s ease-in forwards;
+}
+
+.desk-phone.is-booting .phone-halo {
+  animation: phone-halo-off 0.26s ease-in forwards;
 }
 
 @media (max-width: 1099px) {
-  .desk-monitor {
+  .desk-phone {
     display: none;
   }
 }
@@ -1217,7 +1311,8 @@ footer a:hover {
   .lamp-halo,
   #theme-toggle.is-warming .lamp-glow,
   #theme-toggle.is-warming .lamp-shade,
-  .desk-monitor.is-booting .monitor-screen-group {
+  .desk-phone.is-booting .phone-screen-group,
+  .desk-phone.is-booting .phone-halo {
     animation: none !important;
   }
 
@@ -1275,7 +1370,7 @@ footer a:hover {
     box-shadow: none;
   }
 
-  .desk-monitor {
+  .desk-phone {
     display: none;
   }
 
