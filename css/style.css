@@ -375,14 +375,9 @@ input:focus-visible {
   color: var(--fg);
 }
 
-/* On wide screens the lamp stands just outside the page's top-right corner
-   instead of hugging the viewport edge, so the light it casts lands on the
-   page and the cone's apex sits under the shade. */
-@media (min-width: 1100px) {
-  #theme-toggle {
-    right: calc(50vw - 488px);
-  }
-}
+/* The lamp stands in the screen's top-right corner on every width. On wide
+   screens that is a real corner of the room rather than a spot beside the
+   page; the cone is pinned to it below. */
 
 #theme-toggle svg {
   display: block;
@@ -1007,8 +1002,10 @@ body::before {
 }
 
 @media (min-width: 1100px) {
+  /* Lamp centre: viewport right edge minus its 1.5rem inset and half its
+     112px width, so the cone's apex stays under the shade. */
   body {
-    --light-x: calc(50vw + 432px);
+    --light-x: calc(100vw - 80px);
     --light-y: 76px;
   }
 

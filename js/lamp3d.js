@@ -451,7 +451,10 @@
 
   const currentLit = (now) => {
     if (!litStart.dur) return litStart.to;
-    const t = Math.min((now - litStart.at) / litStart.dur, 1);
+    // Clamp at both ends. The first frame after a switch is timestamped just
+    // before the flip, so t can dip below zero, and the easing and flicker
+    // curves both extrapolate wildly outside [0, 1].
+    const t = Math.max(0, Math.min((now - litStart.at) / litStart.dur, 1));
     if (litStart.warm) return flicker(t);
     const e = t * t * (3 - 2 * t);
     return lerp(litStart.from, litStart.to, e);
@@ -773,7 +776,11 @@
     const dark = isDark();
     const on = !dark;
 
-    lit = currentLit(clock);
+    // Sample the current brightness with the same clock currentLit expects.
+    // clock counts seconds; passing it here read as a timestamp weeks in the
+    // past and flicker() extrapolated the curve to a lit value of ~1000, which
+    // blew the shade out to white and spun the chain (its sway is lit-scaled).
+    lit = currentLit(performance.now());
     litStart.from = lit;
     litStart.to = on ? 1 : 0;
     litStart.at = performance.now();
