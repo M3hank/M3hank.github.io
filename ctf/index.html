@@ -43,24 +43,45 @@
   </nav>
 
   <button id="theme-toggle" class="lamp-toggle" type="button" aria-label="Switch to dark theme">
-    <svg class="lamp-art" viewBox="0 0 120 184" width="112" height="172" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg class="lamp-art" viewBox="0 0 120 184" width="112" height="172" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
       <defs>
         <radialGradient id="lamp-glow-gradient" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#f3d78d" stop-opacity="0.5"/>
-          <stop offset="60%" stop-color="#f3d78d" stop-opacity="0.16"/>
+          <stop offset="0%" stop-color="#f3d78d" stop-opacity="0.55"/>
+          <stop offset="55%" stop-color="#f3d78d" stop-opacity="0.18"/>
           <stop offset="100%" stop-color="#f3d78d" stop-opacity="0"/>
         </radialGradient>
+        <linearGradient id="lamp-shell-gradient" x1="0" y1="0" x2="0.55" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
+          <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000000" stop-opacity="0.28"/>
+        </linearGradient>
+        <radialGradient id="lamp-pool-gradient" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffd98f" stop-opacity="0.55"/>
+          <stop offset="65%" stop-color="#ffd98f" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#ffd98f" stop-opacity="0"/>
+        </radialGradient>
       </defs>
-      <ellipse class="lamp-glow" cx="60" cy="56" rx="58" ry="52" fill="url(#lamp-glow-gradient)" stroke="none"/>
-      <g class="lamp-halo">
-        <ellipse cx="60" cy="64" rx="52" ry="30"/>
-      </g>
-      <path class="lamp-shade" d="M38 22 Q60 16 82 22 L101 76 Q60 84 19 76 Z"/>
-      <path d="M27 71 Q60 78 93 71" stroke-width="1.4"/>
-      <path d="M60 17v-5"/>
-      <circle cx="60" cy="9" r="3"/>
-      <path d="M60 82v80"/>
-      <ellipse cx="60" cy="170" rx="30" ry="6"/>
+      <ellipse class="lamp-glow" cx="58" cy="84" rx="54" ry="42" fill="url(#lamp-glow-gradient)" stroke="none"/>
+      <ellipse class="lamp-pool" cx="56" cy="116" rx="44" ry="15" fill="url(#lamp-pool-gradient)" stroke="none"/>
+      <ellipse class="lamp-shadow" cx="66" cy="169" rx="33" ry="7" stroke="none"/>
+      <path class="lamp-cable" d="M86 167c9 2 15 6 19 12 3 5 8 7 14 7"/>
+      <ellipse class="lamp-base" cx="60" cy="165" rx="27" ry="8"/>
+      <ellipse class="lamp-base-top" cx="60" cy="162.5" rx="27" ry="7.2"/>
+      <rect class="lamp-hub" x="54" y="146" width="12" height="17" rx="4"/>
+      <path class="lamp-arm-edge" d="M60 157 77.5 121"/>
+      <path class="lamp-arm" d="M60 157 77.5 121"/>
+      <path class="lamp-arm-edge" d="M77.5 121 61.5 57"/>
+      <path class="lamp-arm" d="M77.5 121 61.5 57"/>
+      <circle class="lamp-joint" cx="77.5" cy="121" r="6.8"/>
+      <circle class="lamp-bolt" cx="77.5" cy="121" r="2.2" stroke="none"/>
+      <path class="lamp-shell" d="M42 30 Q59 25 76 30 C87 43 93 57 97 72 Q58 86 21 72 C25 57 31 43 42 30 Z"/>
+      <ellipse class="lamp-cap" cx="59" cy="30" rx="17" ry="4"/>
+      <path class="lamp-shell-shade" d="M42 30 Q59 25 76 30 C87 43 93 57 97 72 Q58 86 21 72 C25 57 31 43 42 30 Z" stroke="none"/>
+      <ellipse class="lamp-shade" cx="58" cy="73" rx="33" ry="7" stroke="none"/>
+      <circle class="lamp-bulb" cx="58" cy="69" r="4.5" stroke="none"/>
+      <path class="lamp-rim" d="M21 72 Q58 86 97 72"/>
+      <path class="lamp-sheen" d="M46 33 27 68"/>
+      <ellipse class="lamp-halo" cx="58" cy="79" rx="40" ry="13" stroke-width="10"/>
       <g class="lamp-chain">
         <ellipse class="lamp-chain-shadow" cx="93" cy="148" rx="5.5" ry="3.2" stroke="none"/>
         <rect class="lamp-chain-hit" x="60" y="68" width="56" height="104" rx="26" fill="transparent" stroke="none"/>

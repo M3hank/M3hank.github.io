@@ -38,12 +38,13 @@
   --accent: #0a6b4a;
   --danger: #b3261e;
   --code: #f4f1e9;
-  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.3 0 0 0 0 0.23 0 0 0 0 0.13 0.3 0.3 0.3 0 -0.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' filterUnits='userSpaceOnUse' x='0' y='0' width='160' height='160' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.3 0 0 0 0 0.23 0 0 0 0 0.13 0.3 0.3 0.3 0 -0.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
   --desk-bg: #e8ddc7;
-  --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.15 0.28 0.28 0.28 0 -0.41'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
+  --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' filterUnits='userSpaceOnUse' x='0' y='0' width='512' height='512' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.15 0.28 0.28 0.28 0 -0.41'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
   --sheet1: #f4efe2;
   --sheet2: #ece5d4;
   --device: #171c19;
+  --lamp-metal: #171c19;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -56,12 +57,13 @@
     --accent: #4ade80;
     --danger: #ff8a80;
     --code: #121716;
-    --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.95 0 0 0 0 0.94 0 0 0 0 0.9 0.22 0.22 0.22 0 -0.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
+    --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' filterUnits='userSpaceOnUse' x='0' y='0' width='160' height='160' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.95 0 0 0 0 0.94 0 0 0 0 0.9 0.22 0.22 0.22 0 -0.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
   --desk-bg: #080a09;
-  --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.78 0 0 0 0 0.62 0.1 0.1 0.1 0 -0.14'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
+  --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' filterUnits='userSpaceOnUse' x='0' y='0' width='512' height='512' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.78 0 0 0 0 0.62 0.1 0.1 0.1 0 -0.14'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
   --sheet1: #101513;
   --sheet2: #141a18;
   --device: #101614;
+  --lamp-metal: #1e2724;
   }
 }
 
@@ -74,12 +76,13 @@ html[data-theme="light"] {
   --accent: #0a6b4a;
   --danger: #b3261e;
   --code: #f4f1e9;
-  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.3 0 0 0 0 0.23 0 0 0 0 0.13 0.3 0.3 0.3 0 -0.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' filterUnits='userSpaceOnUse' x='0' y='0' width='160' height='160' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.3 0 0 0 0 0.23 0 0 0 0 0.13 0.3 0.3 0.3 0 -0.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
   --desk-bg: #e8ddc7;
-  --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.15 0.28 0.28 0.28 0 -0.41'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
+  --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' filterUnits='userSpaceOnUse' x='0' y='0' width='512' height='512' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.15 0.28 0.28 0.28 0 -0.41'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
   --sheet1: #f4efe2;
   --sheet2: #ece5d4;
   --device: #171c19;
+  --lamp-metal: #171c19;
 }
 
 html[data-theme="dark"] {
@@ -91,12 +94,13 @@ html[data-theme="dark"] {
   --accent: #4ade80;
   --danger: #ff8a80;
   --code: #121716;
-  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.95 0 0 0 0 0.94 0 0 0 0 0.9 0.22 0.22 0.22 0 -0.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' filterUnits='userSpaceOnUse' x='0' y='0' width='160' height='160' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.95 0 0 0 0 0.94 0 0 0 0 0.9 0.22 0.22 0.22 0 -0.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
   --desk-bg: #080a09;
-  --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.78 0 0 0 0 0.62 0.1 0.1 0.1 0 -0.14'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
+  --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' filterUnits='userSpaceOnUse' x='0' y='0' width='512' height='512' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.78 0 0 0 0 0.62 0.1 0.1 0.1 0 -0.14'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
   --sheet1: #101513;
   --sheet2: #141a18;
   --device: #101614;
+  --lamp-metal: #1e2724;
 }
 
 /* ── Base ──────────────────────────────────── */
@@ -110,6 +114,18 @@ html[data-theme="dark"] {
 html {
   -webkit-text-size-adjust: 100%;
   /* The room: a desk surface the page lies on. */
+  background-color: var(--desk-bg);
+}
+
+/* The desk itself does not scroll: the sheet slides over it, so anything
+   resting on the desk stays where it was put. A fixed layer is used rather
+   than background-attachment, which iOS Safari does not honour. */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-color: var(--desk-bg);
   background-image: var(--desk);
 }
@@ -279,8 +295,11 @@ input:focus-visible {
   color: var(--bg);
 }
 
-/* A table lamp in the corner. The pull chain swings while the lamp is on
-   and comes to rest, hanging straight, once the room goes dark. */
+/* A table lamp in the corner. It is an object on the desk rather than an
+   icon: a weighted base, an articulated arm, a metal shade with a warm
+   underside, a cord running off the edge and a pool of light on the wood.
+   The pull chain swings while the lamp is on and comes to rest, hanging
+   straight, once the room goes dark. */
 #theme-toggle {
   position: fixed;
   top: 1rem;
@@ -323,10 +342,95 @@ input:focus-visible {
   transition: opacity 0.4s ease;
 }
 
+/* The wood catches a soft pool of light under the shade while it is on. */
+.lamp-pool {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+/* The lit underside of the shade: the bulb glowing through the opening,
+   not the whole shade turning yellow. */
 .lamp-shade {
-  fill: #edd28c;
+  fill: #f0cf88;
   fill-opacity: 0;
   transition: fill-opacity 0.4s ease;
+}
+
+.lamp-bulb {
+  fill: #fff0c8;
+  opacity: 0;
+  filter: blur(0.8px);
+  transition: opacity 0.4s ease;
+}
+
+/* Metal: opaque dark parts with a thin edge highlight, the same way the
+   phone is built, so the lamp reads as a real object on the wood. */
+.lamp-shadow {
+  fill: #000;
+  opacity: 0.22;
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.lamp-base,
+.lamp-base-top,
+.lamp-hub,
+.lamp-joint,
+.lamp-shell,
+.lamp-cap {
+  fill: var(--lamp-metal);
+  stroke: currentColor;
+  stroke-opacity: 0.45;
+  stroke-width: 1.1;
+}
+
+.lamp-base-top {
+  stroke-opacity: 0.3;
+}
+
+.lamp-hub {
+  stroke-opacity: 0.35;
+  stroke-width: 0.9;
+}
+
+.lamp-bolt {
+  fill: currentColor;
+  opacity: 0.4;
+}
+
+/* Two strokes: a soft rim light around the arm, then the dark metal on top. */
+.lamp-arm-edge {
+  stroke: currentColor;
+  stroke-opacity: 0.35;
+  stroke-width: 9.6;
+}
+
+.lamp-arm {
+  stroke: var(--lamp-metal);
+  stroke-width: 7.6;
+}
+
+.lamp-shell-shade {
+  fill: url(#lamp-shell-gradient);
+}
+
+.lamp-rim {
+  stroke: currentColor;
+  stroke-opacity: 0.5;
+  stroke-width: 1.2;
+}
+
+.lamp-sheen {
+  stroke: #fff;
+  stroke-opacity: 0.1;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.lamp-cable {
+  stroke: currentColor;
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
 }
 
 /* A soft ring of light around the shade, blurred into an aura so it reads as
@@ -380,12 +484,14 @@ input:focus-visible {
 }
 
 @media (prefers-color-scheme: light) {
-  html:not([data-theme="dark"]) .lamp-glow {
+  html:not([data-theme="dark"]) .lamp-glow,
+  html:not([data-theme="dark"]) .lamp-pool,
+  html:not([data-theme="dark"]) .lamp-bulb {
     opacity: 1;
   }
 
   html:not([data-theme="dark"]) .lamp-shade {
-    fill-opacity: 0.5;
+    fill-opacity: 0.9;
   }
 
   html:not([data-theme="dark"]) .lamp-chain {
@@ -398,12 +504,14 @@ input:focus-visible {
   }
 }
 
-html[data-theme="light"] .lamp-glow {
+html[data-theme="light"] .lamp-glow,
+html[data-theme="light"] .lamp-pool,
+html[data-theme="light"] .lamp-bulb {
   opacity: 1;
 }
 
 html[data-theme="light"] .lamp-shade {
-  fill-opacity: 0.5;
+  fill-opacity: 0.9;
 }
 
 html[data-theme="light"] .lamp-chain {
@@ -471,23 +579,23 @@ html[data-theme="light"] .lamp-halo {
   }
 
   20% {
-    fill-opacity: 0.42;
+    fill-opacity: 0.75;
   }
 
   28% {
-    fill-opacity: 0.2;
+    fill-opacity: 0.36;
   }
 
   40% {
-    fill-opacity: 0.5;
+    fill-opacity: 0.9;
   }
 
   50% {
-    fill-opacity: 0.32;
+    fill-opacity: 0.58;
   }
 
   100% {
-    fill-opacity: 0.5;
+    fill-opacity: 0.9;
   }
 }
 
@@ -497,6 +605,12 @@ html[data-theme="light"] .lamp-halo {
 
 #theme-toggle.is-warming .lamp-shade {
   animation: lamp-shade-warm 0.72s ease-out;
+}
+
+/* The pull bead is brass: enough of a warm note to catch the eye without
+   competing with the shade. */
+.lamp-chain-bead {
+  fill: #a9844e;
 }
 
 /* The bead throws a small soft shadow at its side. It moves with the chain
@@ -1317,6 +1431,8 @@ footer a:hover {
   }
 
   .lamp-glow,
+  .lamp-pool,
+  .lamp-bulb,
   .lamp-shade,
   .lamp-halo,
   body::before {
