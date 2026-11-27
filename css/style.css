@@ -209,18 +209,6 @@ input:focus-visible {
   letter-spacing: -0.01em;
 }
 
-.brand::after {
-  content: "_";
-  color: var(--accent);
-  animation: blink 1.2s step-end infinite;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
 .site-head nav {
   display: flex;
   align-items: center;
@@ -1040,10 +1028,6 @@ footer a:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand::after {
-    animation: none;
-  }
-
   .copy-btn {
     transition: none;
   }
