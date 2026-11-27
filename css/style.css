@@ -137,10 +137,17 @@ html::before {
 body {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
   max-width: 46rem;
   margin: 3rem auto;
   padding: 2.75rem 3rem 2rem;
   border: 1px solid var(--rule);
+  /* A short section still gets a full sheet: the paper is the page, not a
+     card that shrinks to fit the words on it. The 6rem is the top and bottom
+     margin together. */
+  min-height: calc(100vh - 6rem);
+  min-height: calc(100svh - 6rem);
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.9375rem;
   line-height: 1.75;
@@ -846,6 +853,7 @@ html[data-theme="light"] .lamp-halo {
 /* ── Main ──────────────────────────────────── */
 
 main {
+  flex: 1 0 auto;
   padding-top: 2.25rem;
 }
 
@@ -1346,6 +1354,8 @@ footer a:hover {
   body {
     max-width: none;
     margin: 0;
+    min-height: 100vh;
+    min-height: 100svh;
     padding: 1.75rem 1.25rem 1.5rem;
     border: 0;
     font-size: 0.875rem;
@@ -1459,6 +1469,7 @@ footer a:hover {
   body {
     max-width: none;
     margin: 0;
+    min-height: 0;
     padding: 0;
     border: 0;
     font-size: 10.5pt;
