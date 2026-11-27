@@ -280,11 +280,6 @@ h2 {
   letter-spacing: 0.01em;
 }
 
-h2::before {
-  content: "# ";
-  color: var(--muted);
-}
-
 .more {
   margin: 0.9rem 0 0;
   font-size: 0.8125rem;
