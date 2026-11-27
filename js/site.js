@@ -19,7 +19,8 @@
   const paint = () => {
     const next = isDark() ? 'light' : 'dark';
     btn.setAttribute('aria-label', `Switch to ${next} theme`);
-    btn.title = `Switch to ${next} theme: click the lamp or pull the chain`;
+    btn.title = `Switch to ${next} theme: click the lamp`
+      + (btn.classList.contains('has-3d') ? '' : ' or pull the chain');
 
     if (themeMeta) {
       const bg = getComputedStyle(root).getPropertyValue('--bg').trim();

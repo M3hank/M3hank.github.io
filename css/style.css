@@ -390,6 +390,66 @@ input:focus-visible {
   height: auto;
 }
 
+/* ── Live 3D lamp (wide screens with WebGL) ──
+   js/lamp3d.js draws a real object into a canvas and puts .has-3d on the
+   button. The SVG above is still the fallback: narrow screens, browsers
+   without WebGL, and anything the script bails on keep the drawing. */
+.lamp-3d {
+  display: none;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 120 / 184;
+}
+
+#theme-toggle.has-3d .lamp-art {
+  display: none;
+}
+
+#theme-toggle.has-3d .lamp-3d {
+  display: block;
+}
+
+/* The halo is CSS rather than geometry: a glow painted in the canvas would
+   be cut off at the canvas edge, but an absolutely positioned gradient can
+   spill past the button. */
+.lamp-aura {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 3%;
+  z-index: 0;
+  width: 180%;
+  aspect-ratio: 1;
+  transform: translate(-50%, 0);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(247, 211, 141, 0.5),
+    rgba(247, 211, 141, 0.14) 52%,
+    rgba(247, 211, 141, 0) 76%
+  );
+  filter: blur(5px);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.has-3d .lamp-aura {
+  display: block;
+}
+
+html[data-theme="light"] .lamp-aura {
+  opacity: 1;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .lamp-aura {
+    opacity: 1;
+  }
+}
+
 .lamp-glow {
   opacity: 0;
   transition: opacity 0.4s ease;
@@ -1609,6 +1669,7 @@ footer a:hover {
   .lamp-bulb,
   .lamp-shade,
   .lamp-halo,
+  .lamp-aura,
   body::before {
     transition: none;
   }
