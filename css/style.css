@@ -39,6 +39,7 @@
   --danger: #b3261e;
   --code: #f4f1e9;
   --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' filterUnits='userSpaceOnUse' x='0' y='0' width='160' height='160' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.3 0 0 0 0 0.23 0 0 0 0 0.13 0.3 0.3 0.3 0 -0.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
+  --paper-img: url("/img/paper-fold-light.webp");
   --desk-bg: #e8ddc7;
   --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' filterUnits='userSpaceOnUse' x='0' y='0' width='512' height='512' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.15 0.28 0.28 0.28 0 -0.41'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
   --sheet1: #f4efe2;
@@ -58,6 +59,7 @@
     --danger: #ff8a80;
     --code: #121716;
     --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' filterUnits='userSpaceOnUse' x='0' y='0' width='160' height='160' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.95 0 0 0 0 0.94 0 0 0 0 0.9 0.22 0.22 0.22 0 -0.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
+  --paper-img: url("/img/paper-fold-dark.webp");
   --desk-bg: #080a09;
   --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' filterUnits='userSpaceOnUse' x='0' y='0' width='512' height='512' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.78 0 0 0 0 0.62 0.1 0.1 0.1 0 -0.14'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
   --sheet1: #101513;
@@ -77,6 +79,7 @@ html[data-theme="light"] {
   --danger: #b3261e;
   --code: #f4f1e9;
   --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' filterUnits='userSpaceOnUse' x='0' y='0' width='160' height='160' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.3 0 0 0 0 0.23 0 0 0 0 0.13 0.3 0.3 0.3 0 -0.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
+  --paper-img: url("/img/paper-fold-light.webp");
   --desk-bg: #e8ddc7;
   --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' filterUnits='userSpaceOnUse' x='0' y='0' width='512' height='512' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.15 0.28 0.28 0.28 0 -0.41'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
   --sheet1: #f4efe2;
@@ -95,6 +98,7 @@ html[data-theme="dark"] {
   --danger: #ff8a80;
   --code: #121716;
   --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' filterUnits='userSpaceOnUse' x='0' y='0' width='160' height='160' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.95 0 0 0 0 0.94 0 0 0 0 0.9 0.22 0.22 0.22 0 -0.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
+  --paper-img: url("/img/paper-fold-dark.webp");
   --desk-bg: #080a09;
   --desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w' filterUnits='userSpaceOnUse' x='0' y='0' width='512' height='512' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.00390625 .09375' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.78 0 0 0 0 0.62 0.1 0.1 0.1 0 -0.14'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23w)'/%3E%3C/svg%3E");
   --sheet1: #101513;
@@ -141,9 +145,12 @@ body {
   font-size: 0.9375rem;
   line-height: 1.75;
   color: var(--fg);
-  /* Uncoated paper: a fine grain of ink specks, tiled over the card. */
+  /* The sheet is real folded paper: the desk-side texture the room was
+     built around, pressed flat and lit from above. The grain layer on top
+     adds the fine tooth a photograph of paper loses at this size. */
   background-color: var(--bg);
-  background-image: var(--paper);
+  background-image: var(--paper-img), var(--paper);
+  background-size: 768px 768px, auto;
   /* A sheet, not a panel: two slivers of paper underneath and a soft shadow
      onto the desk. The offsets are small on purpose, so the stack reads as
      paper thickness rather than a drop shadow. */
