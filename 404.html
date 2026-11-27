@@ -41,20 +41,35 @@
     <a href="/writing/">writing</a>
     <a href="/projects/">projects</a>
     <a href="/terminal/">terminal</a>
-    <button id="theme-toggle" type="button" aria-label="Switch to dark theme">
-      <svg class="icon-lamp-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8.2 4h7.6l2.6 6.7H5.6L8.2 4Z" fill="currentColor" fill-opacity="0.14"/>
-        <path d="M12 10.7v8.6"/>
-        <ellipse cx="12" cy="20.3" rx="4.2" ry="1.1"/>
-        <path d="M4.7 5.1 2.6 4.1M19.3 5.1l2.1-1M12 2.2V0.6"/>
-      </svg>
-      <svg class="icon-lamp-off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8.2 4h7.6l2.6 6.7H5.6L8.2 4Z"/>
-        <path d="M12 10.7v8.6"/>
-        <ellipse cx="12" cy="20.3" rx="4.2" ry="1.1"/>
-      </svg>
-    </button>
   </nav>
+
+  <button id="theme-toggle" class="lamp-toggle" type="button" aria-label="Switch to dark theme">
+    <svg class="lamp-art" viewBox="0 0 120 184" width="112" height="172" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <defs>
+        <radialGradient id="lamp-glow-gradient" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#f3d78d" stop-opacity="0.5"/>
+          <stop offset="60%" stop-color="#f3d78d" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#f3d78d" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse class="lamp-glow" cx="60" cy="56" rx="58" ry="52" fill="url(#lamp-glow-gradient)" stroke="none"/>
+      <g class="lamp-halo">
+        <ellipse cx="60" cy="64" rx="52" ry="30"/>
+      </g>
+      <path class="lamp-shade" d="M38 22 Q60 16 82 22 L101 76 Q60 84 19 76 Z"/>
+      <path d="M27 71 Q60 78 93 71" stroke-width="1.4"/>
+      <path d="M60 17v-5"/>
+      <circle cx="60" cy="9" r="3"/>
+      <path d="M60 82v80"/>
+      <ellipse cx="60" cy="170" rx="30" ry="6"/>
+      <g class="lamp-chain">
+        <rect class="lamp-chain-hit" x="60" y="68" width="56" height="104" rx="26" fill="transparent" stroke="none"/>
+        <circle class="lamp-chain-anchor" cx="88" cy="82" r="2.2"/>
+        <path class="lamp-chain-link" d="M88 86v54" stroke-width="2.6" stroke-dasharray="0.1 7"/>
+        <circle class="lamp-chain-bead" cx="88" cy="146" r="5" fill="currentColor" stroke="none"/>
+      </g>
+    </svg>
+  </button>
 </header>
 
 <main id="main">

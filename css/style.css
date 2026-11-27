@@ -38,6 +38,7 @@
   --accent: #0a6b4a;
   --danger: #b3261e;
   --code: #f4f1e9;
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.3 0 0 0 0 0.23 0 0 0 0 0.13 0.3 0.3 0.3 0 -0.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
@@ -50,6 +51,7 @@
     --accent: #4ade80;
     --danger: #ff8a80;
     --code: #121716;
+    --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.95 0 0 0 0 0.94 0 0 0 0 0.9 0.22 0.22 0.22 0 -0.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
   }
 }
 
@@ -62,6 +64,7 @@ html[data-theme="light"] {
   --accent: #0a6b4a;
   --danger: #b3261e;
   --code: #f4f1e9;
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.3 0 0 0 0 0.23 0 0 0 0 0.13 0.3 0.3 0.3 0 -0.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
 }
 
 html[data-theme="dark"] {
@@ -73,6 +76,7 @@ html[data-theme="dark"] {
   --accent: #4ade80;
   --danger: #ff8a80;
   --code: #121716;
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.95 0 0 0 0 0.94 0 0 0 0 0.9 0.22 0.22 0.22 0 -0.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
 }
 
 /* ── Base ──────────────────────────────────── */
@@ -89,6 +93,8 @@ html {
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   max-width: 46rem;
   margin: 3rem auto;
   padding: 2.75rem 3rem 2rem;
@@ -97,7 +103,9 @@ body {
   font-size: 0.9375rem;
   line-height: 1.75;
   color: var(--fg);
-  background: var(--bg);
+  /* Uncoated paper: a fine grain of ink specks, tiled over the card. */
+  background-color: var(--bg);
+  background-image: var(--paper);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -254,33 +262,196 @@ input:focus-visible {
   color: var(--bg);
 }
 
+/* A table lamp in the corner. The pull chain swings while the lamp is on
+   and comes to rest, hanging straight, once the room goes dark. */
+#theme-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1.5rem;
+  z-index: 20;
+  width: 112px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  line-height: 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 #theme-toggle:hover {
   color: var(--fg);
 }
 
+/* On wide screens the lamp stands just outside the page's top-right corner
+   instead of hugging the viewport edge, so the light it casts lands on the
+   page and the cone's apex sits under the shade. */
+@media (min-width: 1100px) {
+  #theme-toggle {
+    right: calc(50vw - 488px);
+  }
+}
+
 #theme-toggle svg {
   display: block;
+  width: 100%;
+  height: auto;
 }
 
-#theme-toggle .icon-lamp-off {
-  display: none;
+.lamp-glow {
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
 
-html[data-theme="dark"] #theme-toggle .icon-lamp-on {
-  display: none;
+.lamp-shade {
+  fill: #edd28c;
+  fill-opacity: 0;
+  transition: fill-opacity 0.4s ease;
 }
 
-html[data-theme="dark"] #theme-toggle .icon-lamp-off {
-  display: block;
+/* A soft ring of light around the shade, blurred into an aura so it reads as
+   glow rather than an outline drawn over the lamp. The ellipse sits a little
+   below the shade's centre, so the light spills out under the rim. */
+.lamp-halo {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  stroke: #f7d38d;
+  stroke-opacity: 0.55;
+  stroke-width: 10;
+  filter: blur(6px);
 }
 
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]) #theme-toggle .icon-lamp-on {
-    display: none;
+.lamp-chain {
+  transform-box: view-box;
+  transform-origin: 88px 82px;
+}
+
+/* The drawn chain sits above the invisible grab target, so let pointer events
+   pass through to it. The bead swells on hover, which says "pull me" before
+   anyone has to guess. */
+.lamp-chain-anchor,
+.lamp-chain-link,
+.lamp-chain-bead {
+  pointer-events: none;
+}
+
+.lamp-chain-link,
+.lamp-chain-bead {
+  transition: stroke-width 0.2s ease, r 0.2s ease;
+}
+
+#theme-toggle:hover .lamp-chain-link {
+  stroke-width: 3.4;
+}
+
+#theme-toggle:hover .lamp-chain-bead {
+  r: 6;
+}
+
+.lamp-chain-hit {
+  pointer-events: all;
+  cursor: grab;
+  touch-action: none;
+}
+
+#theme-toggle.is-dragging,
+#theme-toggle.is-dragging .lamp-chain-hit {
+  cursor: grabbing;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .lamp-glow {
+    opacity: 1;
   }
 
-  html:not([data-theme="light"]) #theme-toggle .icon-lamp-off {
-    display: block;
+  html:not([data-theme="dark"]) .lamp-shade {
+    fill-opacity: 0.5;
+  }
+
+  html:not([data-theme="dark"]) .lamp-chain {
+    animation: lamp-sway 6s ease-in-out infinite;
+  }
+
+  html:not([data-theme="dark"]) .lamp-halo {
+    opacity: 1;
+    animation: halo-breathe 7s ease-in-out infinite;
+  }
+}
+
+html[data-theme="light"] .lamp-glow {
+  opacity: 1;
+}
+
+html[data-theme="light"] .lamp-shade {
+  fill-opacity: 0.5;
+}
+
+html[data-theme="light"] .lamp-chain {
+  animation: lamp-sway 6s ease-in-out infinite;
+}
+
+html[data-theme="light"] .lamp-halo {
+  opacity: 1;
+  animation: halo-breathe 7s ease-in-out infinite;
+}
+
+@keyframes lamp-sway {
+  0%,
+  100% {
+    transform: rotate(-2.4deg);
+  }
+
+  50% {
+    transform: rotate(2.4deg);
+  }
+}
+
+@keyframes halo-breathe {
+  0%,
+  100% {
+    stroke-opacity: 0.42;
+  }
+
+  50% {
+    stroke-opacity: 0.68;
+  }
+}
+
+@media (max-width: 1099px) {
+  .site-head {
+    position: relative;
+  }
+
+  #theme-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 76px;
+  }
+
+  .site-head nav {
+    padding-right: 5.75rem;
+  }
+}
+
+@media (max-width: 720px) {
+  #theme-toggle {
+    width: 56px;
+  }
+
+  .site-head nav {
+    padding-right: 0;
+  }
+}
+
+/* On the narrowest phones the nav sits close enough to the corner that the
+   chain would hang over it. Drop the nav below the lamp instead. */
+@media (max-width: 380px) {
+  .site-head nav {
+    margin-top: 3rem;
   }
 }
 
@@ -292,6 +463,69 @@ html[data-theme="dark"] #theme-toggle .icon-lamp-off {
 
 main {
   padding-top: 2.25rem;
+}
+
+/* The lamp's light: a cone falling from the shade onto the page. Everything
+   outside the cone sits in warm shadow, so the paper reads as a page lit from
+   above rather than a flat tint. The veil is painted behind the text (a
+   negative z-index inside the card's own stacking context) so the paper dims
+   while the ink stays crisp.
+
+   Below 1100px the lamp rides in the page header, so the cone is anchored to
+   the card's top-right corner and scrolls with it. From 1100px up the lamp is
+   fixed, and the cone is anchored to the shade and pinned to the viewport the
+   same way, so scrolling slides the page under a stationary pool of light. */
+body {
+  --light-x: calc(100% - 38px);
+  --light-y: 84px;
+  --light-cone:
+    rgba(92, 60, 16, 0.5) 0deg,
+    rgba(92, 60, 16, 0.5) 172deg,
+    rgba(92, 60, 16, 0.22) 183deg,
+    rgba(255, 208, 132, 0.2) 194deg,
+    rgba(255, 208, 132, 0.2) 230deg,
+    rgba(92, 60, 16, 0.22) 242deg,
+    rgba(92, 60, 16, 0.5) 251deg,
+    rgba(92, 60, 16, 0.5) 360deg;
+}
+
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  background:
+    radial-gradient(
+      ellipse 42% 30% at var(--light-x) var(--light-y),
+      rgba(255, 202, 116, 0.22) 0%,
+      rgba(255, 214, 146, 0.1) 44%,
+      rgba(255, 224, 176, 0) 76%
+    ),
+    conic-gradient(from 0deg at var(--light-x) var(--light-y), var(--light-cone));
+}
+
+@media (min-width: 1100px) {
+  body {
+    --light-x: calc(50vw + 432px);
+    --light-y: 76px;
+  }
+
+  body::before {
+    position: fixed;
+  }
+}
+
+html[data-theme="light"] body:not(.term-mode)::before {
+  opacity: 1;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) body:not(.term-mode)::before {
+    opacity: 1;
+  }
 }
 
 .lead {
@@ -813,6 +1047,18 @@ footer a:hover {
   .copy-btn {
     transition: none;
   }
+
+  .lamp-chain,
+  .lamp-halo {
+    animation: none !important;
+  }
+
+  .lamp-glow,
+  .lamp-shade,
+  .lamp-halo,
+  body::before {
+    transition: none;
+  }
 }
 
 /* ── Print ─────────────────────────────────── */
@@ -839,6 +1085,7 @@ footer a:hover {
 
   .skip-link,
   .site-head nav,
+  #theme-toggle,
   .copy-btn,
   .post-nav,
   footer,
@@ -853,6 +1100,14 @@ footer a:hover {
 
   main {
     padding-top: 1.5rem;
+  }
+
+  body {
+    background-image: none;
+  }
+
+  body::before {
+    display: none;
   }
 
   h2,
