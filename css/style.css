@@ -140,14 +140,14 @@ body {
   display: flex;
   flex-direction: column;
   max-width: 46rem;
-  margin: 3rem auto;
+  margin: 2rem auto;
   padding: 2.75rem 3rem 2rem;
   border: 1px solid var(--rule);
   /* A short section still gets a full sheet: the paper is the page, not a
-     card that shrinks to fit the words on it. The 6rem is the top and bottom
+     card that shrinks to fit the words on it. The 4rem is the top and bottom
      margin together. */
-  min-height: calc(100vh - 6rem);
-  min-height: calc(100svh - 6rem);
+  min-height: calc(100vh - 4rem);
+  min-height: calc(100svh - 4rem);
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.9375rem;
   line-height: 1.75;
@@ -167,6 +167,45 @@ body {
     0 30px 64px -34px rgba(58, 40, 16, 0.55);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* One sheet length for every tab. The paper does not grow with the text, so
+   switching sections never changes the size of the thing on the desk. Pages
+   with more words than fit keep the same sheet and let the text travel
+   inside it, under a stationary lamp. */
+@media (min-width: 721px) {
+  /* Overflow on <body> propagates to the viewport unless the root already
+     owns it. Pin the viewport shut so the sheet, not the document, scrolls. */
+  html {
+    overflow: hidden;
+  }
+
+  body {
+    height: calc(100vh - 4rem);
+    height: calc(100svh - 4rem);
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Reserve the scrollbar track on every tab, so the measure of text is
+       identical whether a section overflows or not. */
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+  }
+
+  body::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  body::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  body::-webkit-scrollbar-thumb {
+    background: var(--rule);
+    border-radius: 999px;
+  }
 }
 
 ::selection {
@@ -857,6 +896,14 @@ main {
   padding-top: 2.25rem;
 }
 
+/* The skip link puts focus here so PageDown and End scroll the sheet with the
+   keyboard. main is a container rather than a control, so drop the default
+   ring: the jump in the text is the feedback, and a box around the whole page
+   would read as a glitch. */
+main:focus {
+  outline: none;
+}
+
 /* The lamp's light: a cone falling from the shade onto the page. Everything
    outside the cone sits in warm shadow, so the paper reads as a page lit from
    above rather than a flat tint. The veil is painted behind the text (a
@@ -1348,6 +1395,116 @@ footer a:hover {
   text-decoration: underline;
 }
 
+/* ── One-screen sheets ─────────────────────── */
+
+/* Every tab is written to fit the fixed sheet without a scrollbar, so the
+   desktop chrome is sized for reading rather than for travelling: a tighter
+   frame, closer headings and a compact list rhythm. Mobile keeps the roomier
+   spacing, where the page is allowed to be long. */
+@media (min-width: 721px) {
+  body {
+    padding: 2rem 3rem 1.5rem;
+  }
+
+  .site-head {
+    padding-bottom: 1rem;
+  }
+
+  main {
+    padding-top: 1.25rem;
+  }
+
+  h2 {
+    margin: 1.6rem 0 0.6rem;
+  }
+
+  .page-head {
+    margin-bottom: 1.5rem;
+  }
+
+  .rows li {
+    padding: 0.35rem 0;
+  }
+
+  .projects li {
+    padding: 0.45rem 0;
+  }
+
+  .more {
+    margin-top: 0.5rem;
+  }
+
+  .ctf-list li {
+    padding: 0.55rem 0;
+  }
+
+  .ctf-status {
+    min-height: 0;
+    margin-top: 0.15rem;
+  }
+
+  footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+  }
+
+  /* A write-up is a document, not a tab. It keeps the paper look but lets
+     the sheet grow with the words, so the page scrolls like an article
+     instead of trapping a long text inside a page-sized window. */
+  html.longform {
+    overflow: auto;
+  }
+
+  html.longform body {
+    height: auto;
+    min-height: calc(100svh - 4rem);
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+}
+
+/* Short desktop windows: a 720px-high laptop should still read as one sheet,
+   so the frame gives up a little more room to the words. */
+@media (min-width: 721px) and (max-height: 740px) {
+  body {
+    padding-top: 1.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .site-head {
+    padding-bottom: 0.75rem;
+  }
+
+  main {
+    padding-top: 1rem;
+  }
+
+  .page-head {
+    margin-bottom: 1.2rem;
+  }
+
+  h2 {
+    margin: 1.2rem 0 0.5rem;
+  }
+
+  .rows li {
+    padding: 0.3rem 0;
+  }
+
+  .projects li {
+    padding: 0.35rem 0;
+  }
+
+  .ctf-list li {
+    padding: 0.4rem 0;
+  }
+
+  footer {
+    margin-top: 1.25rem;
+    padding-top: 0.85rem;
+  }
+}
+
 /* ── Small screens ─────────────────────────── */
 
 @media (max-width: 720px) {
@@ -1468,10 +1625,13 @@ footer a:hover {
 
   body {
     max-width: none;
+    height: auto;
     margin: 0;
     min-height: 0;
     padding: 0;
     border: 0;
+    overflow: visible;
+    scrollbar-gutter: auto;
     font-size: 10.5pt;
     line-height: 1.55;
   }

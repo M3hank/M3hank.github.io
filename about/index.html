@@ -50,7 +50,6 @@
     <a href="/about/" aria-current="page">about</a>
     <a href="/writing/">writing</a>
     <a href="/projects/">projects</a>
-    <a href="/terminal/">terminal</a>
   </nav>
 
   <button id="theme-toggle" class="lamp-toggle" type="button" aria-label="Switch to dark theme">
@@ -104,45 +103,24 @@
   </button>
 </header>
 
-<main id="main">
+<main id="main" tabindex="-1">
   <div class="page-head">
     <h1>about</h1>
     <p>Who I am, what I test, and how I report it.</p>
   </div>
 
-  <p>I'm Mehank Kadu. I test web applications, read the code behind them, and build small tools when the existing ones get in the way. Most of my work is Python, Go and JavaScript.</p>
-
-  <p>By day I'm a security analyst at Forensic Cybertech. Before that I spent two and a half years reviewing code at Haksec, where the job was to find the bug before someone else did, and before that an internship at TechDefence Labs. Alongside the day job I hunt on bug bounty and vulnerability disclosure programs, mostly for web application bugs.</p>
+  <p>Security analyst at Forensic Cybertech. Code review at Haksec, intern at TechDefence Labs. B.Tech, Parul University.</p>
 
   <h2>what I do</h2>
   <ul>
-    <li>Web application testing: authentication, authorization, injection, request handling, cache behaviour.</li>
-    <li>Secure code review in Python, Go and JavaScript. I look at trust boundaries first, then at the framework doing something clever.</li>
-    <li>Recon and automation: subdomain discovery, URL collection, fingerprinting, and the small glue scripts that hold a pipeline together.</li>
+    <li>Web app testing: auth, access control, injection, caching.</li>
+    <li>Secure code review in Python, Go and JavaScript.</li>
+    <li>Recon: subdomains, URLs, fingerprints and glue scripts.</li>
+    <li>Method: passive first, reproduce, prove it, fix, stay in scope.</li>
   </ul>
 
-  <h2>how I work</h2>
-  <ul>
-    <li>Passive first. Read the scope and the public footprint before touching anything.</li>
-    <li>Reproduce twice before reporting. If I can't, it is a theory, not a finding.</li>
-    <li>Report the smallest proof of impact, plus the fix. One clean request beats a wall of screenshots.</li>
-    <li>Stay inside the rules of engagement. Rate limits and out-of-scope hosts exist for a reason.</li>
-  </ul>
-
-  <h2>tools</h2>
-  <p>I keep a few of my own: <a href="/projects/">ExplorerPy for API documentation maps, umap for fast port and service sweeps, SubSentry for subdomain monitoring</a>, and smaller things that never got a README.</p>
-
-  <h2>education</h2>
-  <ul class="rows">
-    <li>
-      <span class="role">b.tech, cyber security</span>
-      <span class="org">Parul University</span>
-      <time>2020 - 2024</time>
-    </li>
-  </ul>
-
-  <h2>contact</h2>
-  <p>Email is best: <a href="mailto:m3hank1337@gmail.com">m3hank1337@gmail.com</a>. I'm also on <a href="https://github.com/m3hank">github</a> and <a href="https://linkedin.com/in/m3hank">linkedin</a>. If you want to talk about a review, a report, or a role, say what you have in mind.</p>
+  <h2>tools and contact</h2>
+  <p><a href="/projects/">ExplorerPy, umap and SubSentry</a> when the existing tools get in the way. Email <a href="mailto:m3hank1337@gmail.com">m3hank1337@gmail.com</a>, or find me on <a href="https://github.com/m3hank">github</a> and <a href="https://linkedin.com/in/m3hank">linkedin</a>.</p>
 </main>
 
 <footer>
