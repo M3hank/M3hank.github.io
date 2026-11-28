@@ -131,6 +131,10 @@ html {
      something mounted on a wall or hanging from a ceiling, and a lamp in the
      corner of a desk needs that gap to read as standing on the surface. */
   --lamp-top: 2.25rem;
+  /* The desk is lit from the lamp and falls away from it, so it carries its
+     own shade layer, drawn under the wash. Zero until a breakpoint knows
+     where the lamp is. */
+  --desk-light: none;
 }
 
 /* The desk itself does not scroll: the sheet slides over it, so anything
@@ -143,7 +147,7 @@ html::before {
   z-index: -1;
   pointer-events: none;
   background-color: var(--desk-bg);
-  background-image: var(--desk);
+  background-image: var(--desk-light), var(--desk);
 }
 
 body {
@@ -1157,6 +1161,22 @@ body.term-mode::after {
 }
 
 @media (min-width: 1100px) {
+  /* The desk is the only other lit surface in the room, so it is lit the same
+     way the sheet is: brightest under the lamp, the far corner of the desk in
+     shadow. The falloff rides on the desk layer itself, which is why the
+     paper keeps its own light apart from it. */
+  html {
+    --desk-light: radial-gradient(
+      ellipse at
+        calc(100vw - 1.5rem - var(--lamp-w) * 0.61)
+        calc(var(--lamp-top) + var(--lamp-w) * 0.32),
+      rgba(58, 37, 14, 0) 0%,
+      rgba(58, 37, 14, 0) 18%,
+      rgba(58, 37, 14, 0.16) 54%,
+      rgba(58, 37, 14, 0.44) 100%
+    );
+  }
+
   /* The shade, measured off a render of the steep view: its rim sits at 61%
      of the button's width in from the right edge and a third of its height
      down. Both come from --lamp-w, so the light stays on the shade at every
@@ -1193,22 +1213,24 @@ body.term-mode::after {
        page. The lip is wide enough that no edge of the sector lands as a
        line. */
     --light-cone:
-      rgba(64, 41, 16, 0.1) 0deg,
-      rgba(64, 41, 16, 0.1) 156deg,
-      rgba(64, 41, 16, 0.03) 168deg,
-      rgba(255, 241, 208, 0.21) 178deg,
-      rgba(255, 236, 196, 0.33) 208deg,
-      rgba(255, 232, 184, 0.43) 234deg,
-      rgba(255, 228, 174, 0.5) 248deg,
-      rgba(64, 41, 16, 0.03) 260deg,
-      rgba(64, 41, 16, 0.1) 274deg,
-      rgba(64, 41, 16, 0.1) 360deg;
+      rgba(64, 41, 16, 0.12) 0deg,
+      rgba(64, 41, 16, 0.12) 150deg,
+      rgba(64, 41, 16, 0.04) 166deg,
+      rgba(255, 241, 208, 0.12) 176deg,
+      rgba(255, 238, 200, 0.26) 200deg,
+      rgba(255, 234, 190, 0.38) 218deg,
+      rgba(255, 230, 180, 0.5) 234deg,
+      rgba(255, 228, 174, 0.56) 248deg,
+      rgba(255, 228, 174, 0.3) 262deg,
+      rgba(64, 41, 16, 0.04) 274deg,
+      rgba(64, 41, 16, 0.12) 290deg,
+      rgba(64, 41, 16, 0.12) 360deg;
 
     /* The cone itself is painted on body::after, clipped to the sheet, so the
        beam lands on the paper and never on the wood. This layer is what the
-       wood sees: the pool under the lamp's own base, the bloom around the
-       shade, and the desk falling into shadow either side of the sheet. The
-       two shadows stop exactly at the paper's edges. */
+       wood sees: the pool under the lamp's own base and the bloom around the
+       shade. The desk's falloff is on html::before, under the paper, so the
+       sheet's light stays its own. */
     --wash:
       var(--lamp-pool),
       radial-gradient(
@@ -1216,21 +1238,11 @@ body.term-mode::after {
         rgba(255, 228, 174, 0.5) 0%,
         rgba(255, 228, 174, 0.18) 46%,
         rgba(255, 228, 174, 0) 76%
-      ),
-      linear-gradient(
-        90deg,
-        rgba(58, 37, 14, 0.4) 0,
-        rgba(58, 37, 14, 0.36) calc((100% - 46rem) / 2 - 230px),
-        rgba(58, 37, 14, 0) calc((100% - 46rem) / 2)
-      ),
-      linear-gradient(
-        270deg,
-        rgba(58, 37, 14, 0.4) 0,
-        rgba(58, 37, 14, 0.36) calc((100% - 46rem) / 2 - 230px),
-        rgba(58, 37, 14, 0) calc((100% - 46rem) / 2)
       );
 
-    /* The beam: the diagonal spill and the cone, clipped below to the sheet. */
+    /* The beam: the diagonal spill, the cone, and the distance falloff that
+       makes the near corner read brighter than the far one. All three are
+       clipped below to the sheet. */
     --light-beam:
       linear-gradient(
         214deg,
@@ -1240,6 +1252,13 @@ body.term-mode::after {
       conic-gradient(
         from var(--light-aim) at var(--light-x) var(--light-y),
         var(--light-cone)
+      ),
+      radial-gradient(
+        ellipse at var(--light-x) var(--light-y),
+        rgba(58, 37, 14, 0) 0%,
+        rgba(58, 37, 14, 0) 16%,
+        rgba(58, 37, 14, 0.14) 50%,
+        rgba(58, 37, 14, 0.4) 100%
       );
   }
 
@@ -1263,6 +1282,11 @@ body.term-mode::after {
 }
 
 @media (prefers-color-scheme: dark) {
+  /* After dark there is no lamp light on the desk at all, so no falloff. */
+  html:not([data-theme="light"]) {
+    --desk-light: none;
+  }
+
   html:not([data-theme="light"]) body {
     /* After dark the lamp is switched off, so the room's own light is all
        there is: a dim falloff into the corner of the desk, and no warm patch,
@@ -1274,6 +1298,10 @@ body.term-mode::after {
     );
     --light-beam: none;
   }
+}
+
+html[data-theme="dark"] {
+  --desk-light: none;
 }
 
 html[data-theme="dark"] body {
