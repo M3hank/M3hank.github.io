@@ -272,28 +272,27 @@
   }
 })();
 
-// A real Raspberry Pi Zero lies in the corner of the desk on wide screens,
-// running a tiny console on its status display: the boot log scrolls past,
-// then a clock, a prompt and the occasional command take over. It is a second
-// way into the terminal, so it is a real link: modified clicks and middle
-// clicks behave normally, and only a plain click puts the display to sleep
-// before the shell takes over.
+// A Raspberry Pi Zero with its display HAT lies in the corner of the desk on
+// wide screens, running a tiny console on the glass: the boot log scrolls
+// past, then a clock, a prompt and the occasional command take over. It is a
+// second way into the terminal, so it is a real link: modified clicks and
+// middle clicks behave normally, and only a plain click puts the display to
+// sleep before the shell takes over.
 (() => {
   if (document.body.classList.contains('term-mode')) return;
 
-  const SVGNS = 'http://www.w3.org/2000/svg';
-
-  // The glass of the display inside the photograph. These numbers are image
-  // pixels, and the SVG viewBox is the image's natural size, so the live
-  // canvas lands on the screen without measuring anything at runtime. The
-  // matrix is the affine map from the canvas rectangle onto the glass, which
-  // sits a degree or so off square in the shot.
-  const BED_W = 142;
-  const BED_H = 78;
-  const BED_MATRIX = 'matrix(0.99988 -0.0176 0.0129 0.99992 40.5 9.5)';
+  const ROWS = 4;
+  const COLS = 20;
+  const PROMPT = 'pi@desk:~$ ';
 
   const reduce = () =>
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const span = (cls) => {
+    const el = document.createElement('span');
+    el.className = cls;
+    return el;
+  };
 
   const link = document.createElement('a');
   link.className = 'desk-pi';
@@ -301,32 +300,54 @@
   link.setAttribute('aria-label', 'Open the terminal');
   link.title = 'Open the terminal';
 
-  const svg = document.createElementNS(SVGNS, 'svg');
-  svg.setAttribute('class', 'desk-pi-art');
-  svg.setAttribute('viewBox', '0 0 277 181');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
+  const board = span('pi-board');
 
-  const art = document.createElementNS(SVGNS, 'image');
-  art.setAttribute('href', '/img/desk-pi.webp');
-  art.setAttribute('width', '277');
-  art.setAttribute('height', '181');
+  const img = document.createElement('img');
+  img.className = 'pi-base';
+  img.src = '/img/pi-board.webp';
+  img.width = 960;
+  img.height = 419;
+  img.alt = '';
+  img.decoding = 'async';
+  img.draggable = false;
 
-  const fo = document.createElementNS(SVGNS, 'foreignObject');
-  fo.setAttribute('x', '0');
-  fo.setAttribute('y', '0');
-  fo.setAttribute('width', String(BED_W));
-  fo.setAttribute('height', String(BED_H));
-  fo.setAttribute('transform', BED_MATRIX);
+  const glow = span('pi-glow');
 
-  const screen = document.createElement('canvas');
-  screen.className = 'desk-pi-screen';
-  screen.width = BED_W * 3;
-  screen.height = BED_H * 3;
+  // The glass is a real element, so the text on it is real text: the header,
+  // the console lines and the cursor stay crisp at any display density, and
+  // the whole screen is sized from the board's width in CSS.
+  const screen = span('pi-screen');
+  screen.setAttribute('aria-hidden', 'true');
 
-  fo.append(screen);
-  svg.append(art, fo);
-  link.append(svg);
+  const head = span('pi-head');
+
+  const title = span('pi-title');
+  const tilde = span('');
+  tilde.textContent = '~/';
+  title.append(tilde, 'desk');
+
+  const clock = span('pi-clock');
+  clock.textContent = '--:--:--';
+  head.append(title, clock);
+
+  const logEl = span('pi-log');
+  const cursor = span('pi-cursor');
+  const rows = [];
+
+  for (let i = 0; i < ROWS; i += 1) {
+    const line = span('pi-line');
+    const text = span('pi-text');
+    line.append(text);
+    logEl.append(line);
+    rows.push({ line, text });
+  }
+
+  screen.append(head, logEl);
+
+  const act = span('pi-act');
+
+  board.append(img, glow, screen, act);
+  link.append(board);
 
   link.addEventListener('click', (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -340,43 +361,7 @@
 
   document.body.append(link);
 
-  const ctx = screen.getContext('2d');
-  if (!ctx) return;
-
   // ── the display ─────────────────────────────────────────────────────────
-  // One canvas pixel is a third of an image pixel, which is more than the
-  // browser ever shows, but it keeps the text from crawling as it is scaled.
-  ctx.scale(3, 3);
-
-  const FAMILY = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
-  const TEXT = 'rgba(230, 242, 246, 0.95)';
-  const DIM = 'rgba(148, 180, 188, 0.75)';
-  const GLOW = 'rgba(118, 198, 214, 0.55)';
-  const RULE = 'rgba(148, 180, 188, 0.26)';
-  const PAD = 4;
-  const PROMPT = 'pi@desk:~$ ';
-  const TOP = 21;
-  const ROW = 9.6;
-  const ROWS = 6;
-  const COLS = 20;
-
-  // The panel runs a 6x8 pixel font about twenty columns wide, the way the
-  // small OLEDs on boards like this one do. The size is set from the
-  // advance width rather than picked by eye, which keeps every column the
-  // same width and puts the right-hand cut of a long line on a character
-  // boundary instead of through the middle of a glyph.
-  ctx.font = `10px ${FAMILY}`;
-  const ADV = (ctx.measureText('0').width || 6) / 10;
-  const SZ = (BED_W - PAD * 2) / (COLS * ADV);
-  ctx.font = `${SZ.toFixed(2)}px ${FAMILY}`;
-
-  const say = (str, x, y, color) => {
-    ctx.fillStyle = color;
-    ctx.fillText(str.slice(0, COLS), x, y);
-  };
-
-  const wide = (str) => str.length * SZ * ADV;
-
   const bootLines = [
     '[0.000000] Booting',
     '[0.000000] Linux 6.1',
@@ -400,50 +385,45 @@
     () => ['tail log', '[ok] https :443']
   ];
 
-  let log = [];
-  let typing = null;
+  // An empty line with the cursor on it, until the first boot message lands.
+  let log = [''];
+  let drawn = null;
   let bootAt = 0;
+  let typing = null;
   let nextCommand = 0;
   let commandStep = 0;
-  let painted = '';
   let started = 0;
 
   const push = (line) => {
-    log.push(line);
+    if (log.length === 1 && log[0] === '') log[0] = line;
+    else log.push(line);
     if (log.length > ROWS) log.splice(0, log.length - ROWS);
   };
 
-  const paint = (now, staticFrame) => {
-    const cursorOn = staticFrame || (now % 1060) < 590;
-    const stamp = new Date().toLocaleTimeString('en-GB', { hour12: false });
-    const key = log.join('\n') + '|' + cursorOn + '|' + stamp;
-    if (key === painted) return;
-    painted = key;
+  // Only touch the DOM when a line actually changes. The cursor blink is
+  // CSS, so a quiet screen costs nothing.
+  const render = () => {
+    const key = log.join('\n');
+    if (key === drawn) return;
+    drawn = key;
 
-    ctx.clearRect(0, 0, BED_W, BED_H);
-    ctx.shadowColor = GLOW;
-    ctx.shadowBlur = 5;
+    for (let i = 0; i < ROWS; i += 1) {
+      const slot = rows[i];
+      const value = i < log.length ? log[i].slice(0, COLS) : null;
 
-    say('desk.local', PAD, 9.5, DIM);
-    say(stamp, BED_W - PAD - wide(stamp), 9.5, DIM);
+      slot.text.textContent = value == null ? '' : value;
+      slot.line.style.display = value == null ? 'none' : '';
 
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = RULE;
-    ctx.fillRect(PAD, 12.5, BED_W - PAD * 2, 0.6);
-    ctx.shadowBlur = 5;
-
-    for (let i = 0; i < log.length; i += 1) {
-      say(log[i], PAD, TOP + i * ROW, TEXT);
+      if (value != null && i === log.length - 1) slot.line.append(cursor);
     }
+  };
 
-    if (cursorOn && log.length) {
-      const last = log[log.length - 1];
-      const x = PAD + wide(last.slice(0, COLS)) + 0.6;
-      const y = TOP + (log.length - 1) * ROW;
-      ctx.fillRect(x, y - SZ * 0.86, SZ * ADV * 0.95, SZ * 1.12);
-    }
+  const stamp = () =>
+    new Date().toLocaleTimeString('en-GB', { hour12: false });
 
-    ctx.shadowBlur = 0;
+  const setClock = () => {
+    const next = stamp();
+    if (clock.textContent !== next) clock.textContent = next;
   };
 
   const tick = () => {
@@ -487,15 +467,21 @@
       }
     }
 
-    paint(now, false);
-    requestAnimationFrame(tick);
+    render();
   };
 
+  setClock();
+
   if (reduce()) {
-    log = bootLines.slice(-5).concat([PROMPT]);
-    paint(0, true);
+    // One still frame of the console, with the real time on the header.
+    log = bootLines.slice(-(ROWS - 1)).concat([PROMPT]);
+    render();
     return;
   }
 
-  requestAnimationFrame(tick);
+  render();
+  setInterval(setClock, 1000);
+  setInterval(() => {
+    if (!document.hidden) tick();
+  }, 50);
 })();

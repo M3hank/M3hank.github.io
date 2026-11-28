@@ -736,12 +736,15 @@ html[data-theme="light"] .lamp-halo {
 
 /* ── Single-board computer on the desk ───────── */
 
-/* A real Raspberry Pi Zero lies in the corner of the desk, its status display
-   running a small console of its own. The photograph is the board; the screen
-   is a live canvas laid over the glass. It is the second way into the
-   terminal: a plain click puts the display to sleep and the shell takes over.
-   The cutout keeps the photograph's own light, so it needs nothing but a
-   contact shadow to sit on the wood instead of floating above it. */
+/* A Raspberry Pi Zero with its display HAT lies in the corner of the desk,
+   its screen running a small console of its own. The board is a photograph
+   with a transparent background; the screen is a real element laid over the
+   glass rather than a picture of a screen, so the text stays sharp at every
+   pixel density and everything scales from the board's own width. It is the
+   second way into the terminal: a plain click puts the display to sleep and
+   the shell takes over. The cutout keeps the photograph's own light, so it
+   needs nothing but a contact shadow to sit on the wood instead of floating
+   above it. */
 .desk-pi {
   --pi-shadow: rgba(74, 51, 29, 0.34);
 
@@ -750,31 +753,180 @@ html[data-theme="light"] .lamp-halo {
   bottom: 1.35rem;
   z-index: 15;
   display: block;
-  width: 208px;
+  width: clamp(200px, 19vw, 292px);
   line-height: 0;
   /* Set down by hand rather than aligned to a grid. */
   transform: rotate(-4deg);
   filter: drop-shadow(0 7px 9px var(--pi-shadow))
           drop-shadow(0 1px 1px var(--pi-shadow));
   transition: filter 0.25s ease, transform 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.desk-pi-art {
+/* Sizes inside the board are percentages of this box, the way the
+   photograph itself scales. */
+.pi-board {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+}
+
+.pi-base {
   display: block;
   width: 100%;
   height: auto;
   -webkit-user-drag: none;
   user-select: none;
-  /* The photograph's blacks are the display's blacks; no antialiasing seam. */
-  shape-rendering: auto;
 }
 
-/* The live canvas is a child of a foreignObject, so it is sized in image
-   units and scales with the photograph. */
-.desk-pi-screen {
+/* The black glass, measured off the photograph. The live screen occupies
+   exactly the glass so no seam shows around it. */
+.pi-screen,
+.pi-glow {
+  position: absolute;
+  left: 14.86%;
+  top: 3.29%;
+  width: 54.68%;
+  height: 70.26%;
+}
+
+.pi-screen {
+  /* The screen is its own container, so the type inside is sized in cqi:
+     1cqi is one percent of the glass, at any board size. */
+  z-index: 2;
+  overflow: hidden;
+  container-type: inline-size;
+  background:
+    radial-gradient(22% 34% at 0 6%, rgba(44, 50, 64, 0.65), transparent),
+    radial-gradient(22% 34% at 0 94%, rgba(44, 50, 64, 0.65), transparent),
+    linear-gradient(90deg, #181b22, #0d0f13 25%, #0b0d10);
+  box-shadow: inset 0 0 0 1.4cqi #060707;
+  color: #e4ebf1;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono",
+    "Liberation Mono", monospace;
+  font-variant-ligatures: none;
+  line-height: 1;
+}
+
+/* Glass is glass: one soft diagonal reflection across the corner. It is
+   kept out of the dark theme, where the display reads as its own light. */
+.pi-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg,
+    rgba(255, 255, 255, 0.1) 0 34%,
+    rgba(255, 255, 255, 0.03) 34% 58%,
+    transparent 58%);
+}
+
+.pi-head {
+  position: absolute;
+  left: 3.5cqi;
+  right: 3.5cqi;
+  top: 3.5cqi;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2cqi;
+  padding-bottom: 2.2cqi;
+  border-bottom: 0.45cqi solid #343a44;
+  font-size: 6.6cqi;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pi-title {
+  font-weight: 700;
+  color: #7ba4d0;
+}
+
+.pi-title > span {
+  color: #4e6f96;
+}
+
+.pi-clock {
+  color: #5d7fa6;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+/* Four rows of a twenty-column console, stacked from the bottom like a real
+   prompt. The row height is fixed so the text never reflows the glass. */
+.pi-log {
+  position: absolute;
+  left: 3.5cqi;
+  right: 3.5cqi;
+  top: 15cqi;
+  bottom: 2.2cqi;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  font-size: 7.4cqi;
+}
+
+.pi-line {
   display: block;
-  width: 100%;
-  height: 100%;
+  flex: none;
+  height: 8.6cqi;
+  overflow: hidden;
+  line-height: 8.6cqi;
+  white-space: pre;
+}
+
+.pi-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.86em;
+  margin-left: 0.12em;
+  vertical-align: -0.1em;
+  background: currentColor;
+  animation: pi-blink 1.06s steps(1, end) infinite;
+}
+
+@keyframes pi-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* At night the display throws a little light of its own past the bezel. */
+.pi-glow {
+  z-index: 1;
+  opacity: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  box-shadow:
+    0 0 2.4cqi 0.5cqi rgba(150, 160, 180, 0.22),
+    0 0 7cqi 2cqi rgba(150, 160, 180, 0.1);
+}
+
+/* The board's activity light, where the ACT silkscreen sits on the photo. */
+.pi-act {
+  position: absolute;
+  z-index: 3;
+  left: 67.47%;
+  top: 78.42%;
+  width: 2.2%;
+  aspect-ratio: 1.6;
+  translate: -50% -50%;
+  border-radius: 35%;
+  background: radial-gradient(closest-side, #f2ffe8, #6ef58a 45%,
+    rgba(40, 210, 90, 0.5) 80%, transparent);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  animation: pi-act 7s steps(1, end) infinite;
+}
+
+/* A few quick flashes while the card is read, then a long quiet spell. */
+@keyframes pi-act {
+  0%, 44%, 100% { opacity: 0; }
+  45%, 52% { opacity: 1; }
+  53%, 56% { opacity: 0; }
+  57%, 62% { opacity: 0.9; }
+  63% { opacity: 0; }
 }
 
 .desk-pi:focus-visible {
@@ -799,10 +951,44 @@ html[data-theme="light"] .lamp-halo {
   html:not([data-theme="light"]) .desk-pi {
     --pi-shadow: rgba(0, 0, 0, 0.62);
   }
+
+  html:not([data-theme="light"]) .desk-pi:hover,
+  html:not([data-theme="light"]) .desk-pi:focus-visible {
+    --pi-shadow: rgba(0, 0, 0, 0.7);
+  }
+
+  html:not([data-theme="light"]) .pi-glow {
+    opacity: 1;
+  }
+
+  html:not([data-theme="light"]) .pi-screen {
+    text-shadow: 0 0 1.1cqi rgba(226, 238, 247, 0.3);
+  }
+
+  html:not([data-theme="light"]) .pi-screen::after {
+    display: none;
+  }
 }
 
 html[data-theme="dark"] .desk-pi {
   --pi-shadow: rgba(0, 0, 0, 0.62);
+}
+
+html[data-theme="dark"] .desk-pi:hover,
+html[data-theme="dark"] .desk-pi:focus-visible {
+  --pi-shadow: rgba(0, 0, 0, 0.7);
+}
+
+html[data-theme="dark"] .pi-glow {
+  opacity: 1;
+}
+
+html[data-theme="dark"] .pi-screen {
+  text-shadow: 0 0 1.1cqi rgba(226, 238, 247, 0.3);
+}
+
+html[data-theme="dark"] .pi-screen::after {
+  display: none;
 }
 
 /* A plain click wakes the display to full brightness for an instant, then
@@ -827,7 +1013,7 @@ html[data-theme="dark"] .desk-pi {
   }
 }
 
-.desk-pi.is-booting .desk-pi-art {
+.desk-pi.is-booting .pi-board {
   animation: pi-off 0.22s ease-in forwards;
 }
 
@@ -1604,7 +1790,9 @@ footer a:hover {
   .lamp-halo,
   #theme-toggle.is-warming .lamp-glow,
   #theme-toggle.is-warming .lamp-shade,
-  .desk-pi.is-booting .desk-pi-art {
+  .desk-pi.is-booting .pi-board,
+  .pi-cursor,
+  .pi-act {
     animation: none !important;
   }
 
