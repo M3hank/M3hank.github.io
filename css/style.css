@@ -750,7 +750,7 @@ html[data-theme="light"] .lamp-halo {
   bottom: 1.35rem;
   z-index: 15;
   display: block;
-  width: 132px;
+  width: 208px;
   line-height: 0;
   /* Set down by hand rather than aligned to a grid. */
   transform: rotate(-4deg);

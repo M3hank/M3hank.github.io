@@ -354,17 +354,17 @@
   const GLOW = 'rgba(118, 198, 214, 0.55)';
   const RULE = 'rgba(148, 180, 188, 0.26)';
   const PAD = 4;
-  const PROMPT = 'm3hank@desk:~$ ';
+  const PROMPT = 'pi@desk:~$ ';
   const TOP = 21;
-  const ROW = 8.4;
-  const ROWS = 7;
-  const COLS = 38;
+  const ROW = 9.6;
+  const ROWS = 6;
+  const COLS = 20;
 
-  // These panels run a 6x8 pixel font forty-odd columns wide, so the type is
-  // small and widely spaced. The size is set from the advance width rather
-  // than picked by eye, which keeps every column the same width and puts the
-  // right-hand cut of a long line on a character boundary instead of through
-  // the middle of a glyph.
+  // The panel runs a 6x8 pixel font about twenty columns wide, the way the
+  // small OLEDs on boards like this one do. The size is set from the
+  // advance width rather than picked by eye, which keeps every column the
+  // same width and puts the right-hand cut of a long line on a character
+  // boundary instead of through the middle of a glyph.
   ctx.font = `10px ${FAMILY}`;
   const ADV = (ctx.measureText('0').width || 6) / 10;
   const SZ = (BED_W - PAD * 2) / (COLS * ADV);
@@ -378,25 +378,26 @@
   const wide = (str) => str.length * SZ * ADV;
 
   const bootLines = [
-    '[ 0.000000] Booting Linux on CPU 0',
-    '[ 0.000000] Linux version 6.1.21+',
-    '[ 0.234512] Memory: 436044K available',
-    '[ 0.410228] mmc0: SDHCI on fe340000',
-    '[ 0.812340] usb 1-1: new high-speed',
-    '[ 1.120003] brcmfmac: BCM43430/1 wl0',
-    '[ 1.334420] wlan0: link becomes ready',
-    '[ 1.900771] console attached on tty1'
+    '[0.000000] Booting',
+    '[0.000000] Linux 6.1',
+    '[0.234512] Mem 436M',
+    '[0.410228] mmc0 on',
+    '[0.812340] usb 1-1',
+    '[1.120003] brcmfmac',
+    '[1.334420] wlan0 up',
+    '[1.900771] tty1'
   ];
 
   // Small, real things a box like this reports when asked. The temperature
   // wanders between calls, which is half of what makes the screen read as
   // running rather than drawn.
   const commands = [
-    () => ['uptime', 'up 4 days,  2:11,  1 user'],
-    () => ['vcgencmd measure_temp', 'temp=' + (41 + Math.random() * 1.7).toFixed(1) + "'C"],
-    () => ['cat /proc/loadavg', '0.12 0.08 0.05 1/122 812'],
-    () => ['tail -1 /var/log/desk.log', '[ok] https served on :443'],
-    () => ['git -C ~/site status', 'nothing to commit, clean']
+    () => ['uptime', 'up 4 days, 2:11'],
+    () => ['temp', 'temp=' + (41 + Math.random() * 1.7).toFixed(1) + "'C"],
+    () => ['loadavg', '0.12 0.08 0.05'],
+    () => ['free -m', 'mem 186M free'],
+    () => ['git log', 'clean, up to date'],
+    () => ['tail log', '[ok] https :443']
   ];
 
   let log = [];
@@ -423,12 +424,12 @@
     ctx.shadowColor = GLOW;
     ctx.shadowBlur = 5;
 
-    say('desk.local', PAD, 9, DIM);
-    say(stamp, BED_W - PAD - wide(stamp), 9, DIM);
+    say('desk.local', PAD, 9.5, DIM);
+    say(stamp, BED_W - PAD - wide(stamp), 9.5, DIM);
 
     ctx.shadowBlur = 0;
     ctx.fillStyle = RULE;
-    ctx.fillRect(PAD, 12, BED_W - PAD * 2, 0.6);
+    ctx.fillRect(PAD, 12.5, BED_W - PAD * 2, 0.6);
     ctx.shadowBlur = 5;
 
     for (let i = 0; i < log.length; i += 1) {
