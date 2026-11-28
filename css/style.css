@@ -126,6 +126,11 @@ html {
   /* The lamp's footprint. Its light on the page is anchored to this width,
      so the glow stays on the shade at every breakpoint. */
   --lamp-w: 112px;
+  /* How far the lamp hangs from the top edge. It is not flush with the edge of
+     the window on purpose: an object touching the frame is how a picture shows
+     something mounted on a wall or hanging from a ceiling, and a lamp in the
+     corner of a desk needs that gap to read as standing on the surface. */
+  --lamp-top: 2.25rem;
 }
 
 /* The desk itself does not scroll: the sheet slides over it, so anything
@@ -364,7 +369,7 @@ input:focus-visible {
    straight, once the room goes dark. */
 #theme-toggle {
   position: fixed;
-  top: 1rem;
+  top: var(--lamp-top);
   right: 1.5rem;
   z-index: 20;
   width: var(--lamp-w);
@@ -1034,7 +1039,13 @@ main:focus {
 body {
   --light-x: calc(100% - 2.5rem);
   --light-y: 4rem;
+  /* The pool the lamp throws on the wood around its own foot. It is one of
+     the washes rather than part of the canvas because the lamp has to light
+     the desk past the edge of its frame; on wide screens it is filled in
+     below, where the foot's position is known. */
+  --lamp-pool: radial-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
   --wash:
+    var(--lamp-pool),
     radial-gradient(
       ellipse 26% 18% at var(--light-x) var(--light-y),
       rgba(255, 212, 136, 0.5) 0%,
@@ -1075,7 +1086,21 @@ body.term-mode::before {
      from --lamp-w, so the light stays on the shade at every size. */
   body {
     --light-x: calc(100vw - 1.5rem - var(--lamp-w) * 0.5);
-    --light-y: calc(1rem + var(--lamp-w) * 0.66);
+    --light-y: calc(var(--lamp-top) + var(--lamp-w) * 0.66);
+
+    /* The foot of the base: 55% of the button's width in from its right edge
+       and 86% of its height down. The pool is centred there so the wood it
+       stands on is the brightest and warmest part of the desk, which is what
+       separates a dark base from a dark desk at night. */
+    --lamp-foot-x: calc(100vw - 1.5rem - var(--lamp-w) * 0.55);
+    --lamp-foot-y: calc(var(--lamp-top) + var(--lamp-w) * 1.32);
+    --lamp-pool: radial-gradient(
+      ellipse calc(var(--lamp-w) * 1.35) calc(var(--lamp-w) * 0.42) at
+        var(--lamp-foot-x) var(--lamp-foot-y),
+      rgba(255, 198, 116, 0.28) 0%,
+      rgba(255, 198, 116, 0.12) 44%,
+      rgba(255, 198, 116, 0) 76%
+    );
   }
 
   body::before {
@@ -1086,6 +1111,7 @@ body.term-mode::before {
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) body {
     --wash:
+      var(--lamp-pool),
       radial-gradient(
         ellipse 27% 20% at var(--light-x) var(--light-y),
         rgba(255, 198, 112, 0.34) 0%,
@@ -1114,6 +1140,7 @@ body.term-mode::before {
 
 html[data-theme="dark"] body {
   --wash:
+    var(--lamp-pool),
     radial-gradient(
       ellipse 27% 20% at var(--light-x) var(--light-y),
       rgba(255, 198, 112, 0.34) 0%,

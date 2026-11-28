@@ -283,12 +283,24 @@
       float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
       float inner = uInner * smoothstep(0.0, 0.55, -facing);
 
+      // The last few centimetres of the base sit in their own shadow, but only
+      // a little: taken too far it turns the foot of the lamp into the same
+      // black as the shadow, and then the base vanishes into the desk and the
+      // shade above it looks like it hangs in the air.
+      float floorAO = mix(0.52, 1.0, smoothstep(0.0, 0.07, vW.y));
+
       vec3 col = uColor * (uAmbient + uKey * key + 0.20 * fill);
-      col += vec3(spec * 0.34) + uRimColor * rim * uRim;
+      // The rim light is a catch on the *top* of a form. Left on at the bottom
+      // it draws a bright outline exactly where the contact shadow belongs, and
+      // the base is short enough that a gentle cut-off still lights its whole
+      // wall: the ramp has to start above the lid to leave the foot alone.
+      col += vec3(spec * 0.34) + uRimColor * rim * uRim * smoothstep(0.09, 0.2, vW.y);
       col += uEmissive + uWarm * inner;
-      // Light bounced off the pool on the wood climbs the base and the lower
-      // arm, which is what keeps the lamp from looking pasted onto the desk.
-      col += uBounce * (1.0 - smoothstep(0.0, 0.35, vW.y));
+      // Light bounced off the pool on the wood climbs the sides of the base,
+      // never its top face, or the base gets a warm lid it should not have.
+      float side = 1.0 - smoothstep(0.25, 0.8, abs(n.y));
+      col += uBounce * (1.0 - smoothstep(0.0, 0.28, vW.y)) * side;
+      col *= floorAO;
 
       gl_FragColor = vec4(col, 1.0);
     }
@@ -426,7 +438,11 @@
     shadeR: 0.25,
   };
 
-  LAMP.axis = norm([0.20, -1, 0.24]); // points down, out of the shade
+  // Tipped a little further toward the camera than a shade that hangs plumb:
+  // from a camera above eye level, an upright shade hides its own lit
+  // interior, and the warm mouth of the shade is most of what says the lamp
+  // is switched on.
+  LAMP.axis = norm([0.26, -1, 0.36]); // points down, out of the shade
   LAMP.rim = [LAMP.shadeRimX, LAMP.shadeRimY, LAMP.shadeRimZ];
   LAMP.top = sub(LAMP.rim, scale(LAMP.axis, LAMP.shadeH));
   LAMP.topR = LAMP.shadeR * 0.36;
@@ -595,10 +611,17 @@
 
     const dark = isDark();
 
-    const target = [0.06, 0.455, 0.015];
+    // Looking down at the lamp from above eye level, like the rest of the
+    // scene is shot. The base has to show its whole top ellipse and desk has
+    // to be visible around its foot: a base seen almost edge-on reads as a
+    // disc standing upright on nothing, which is what "floating in the air"
+    // looks like. The pitch was 0.225, close enough to eye level that the lid
+    // was a sliver and the lamp belonged to a different camera from the
+    // desk it stands on.
+    const target = [0.085, 0.44, 0.015];
     const yaw = 0.63 + leanX + pointerX * 0.09;
-    const pitch = 0.185 + leanY + pointerY * 0.05;
-    const dist = 2.62;
+    const pitch = 0.38 + leanY + pointerY * 0.05;
+    const dist = 2.56;
     const eye = add(target, scale([
       Math.sin(yaw) * Math.cos(pitch),
       Math.sin(pitch),
@@ -627,7 +650,7 @@
     // cream surface. The bounce is the light that comes back up off the pool
     // on the wood, which is what seats the base on the desktop.
     gl.uniform3fv(solid.u.warm, scale(palette.brass, 1.45));
-    gl.uniform3fv(solid.u.bounce, scale(palette.warm, dark ? 0.16 : 0.1));
+    gl.uniform3fv(solid.u.bounce, scale(palette.warm, dark ? 0.22 : 0.13));
 
     // The wood catches the pool the shade throws, and the base sits in it: a
     // tight contact shadow keeps it from floating, and a softer shape is the
@@ -639,16 +662,39 @@
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
 
-    const poolModel = basis([LAMP.bulb[0], 0.004, LAMP.bulb[2]], [0, 1, 0], 0.46, 1, 0.32);
+    // The wide warm pool is CSS (body::before, pinned to the foot of the
+    // base), because light has to spill past the canvas edge and anything
+    // painted here is cut off at that edge, which shows up as a bright
+    // rectangle pasted on the wood. What stays here is only the glow that
+    // hugs the foot of the base and dies out well inside the frame.
+    const poolModel = basis([LAMP.bulb[0], 0.004, LAMP.bulb[2]], [0, 1, 0], 0.62, 1, 0.5);
     gl.blendFunc(gl.ONE, gl.ONE); // additive for the light
-    drawSoft(meshes.disc, poolModel, palette.warm, (dark ? 0.78 : 0.6) * lit);
+    drawSoft(meshes.disc, poolModel, palette.warm, (dark ? 0.24 : 0.16) * lit, 3.0);
 
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const castModel = basis([-0.055, 0.003, 0.055], [0, 1, 0], 0.34, 1, 0.17);
-    drawSoft(meshes.disc, castModel, [0, 0, 0], 0.3, 2.4);
+    // Contact shadow, tinted like the wood's own shadow rather than black: a
+    // neutral black at this size reads as a drop shadow under a sticker.
+    const contactModel = basis([0.01, 0.0025, 0.005], [0, 1, 0], 0.38, 1, 0.35);
+    drawSoft(meshes.disc, contactModel, [0.07, 0.042, 0.022], 0.42, 1.8);
 
-    const contactModel = basis([0.008, 0.0025, 0.006], [0, 1, 0], 0.29, 1, 0.24);
-    drawSoft(meshes.disc, contactModel, [0, 0, 0], 0.5, 3.2);
+    // The dense band right at the rim. A disc whose alpha peaks in the middle
+    // and falls off from there has almost nothing left at the silhouette, so
+    // the wood meets the base at nearly full brightness and the base looks
+    // laid on top. This small disc is wider than the base and falls off
+    // slowly at first, so what shows past the silhouette is a hard dark line
+    // that fades within a couple of millimetres.
+    const rimModel = basis([0.008, 0.0024, 0.004], [0, 1, 0], 0.3, 1, 0.275);
+    drawSoft(meshes.disc, rimModel, [0.06, 0.036, 0.018], 0.85, 0.45);
+
+    // Everything on the desk is lit from the left, so the base throws a longer
+    // shadow to the right. Without it the dark ring around the foot is
+    // symmetrical, and a symmetrical shadow reads as a glow rather than as a
+    // shadow: it is the one asymmetry that tells the eye which way is down.
+    // It is centred well off the base so its own darkest point lands next to
+    // the base's lower right rather than under it, where the base hides it.
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const castModel = basis([0.17, 0.0022, 0.035], [0, 1, 0], 0.33, 1, 0.26);
+    drawSoft(meshes.disc, castModel, [0.07, 0.042, 0.022], dark ? 0.24 : 0.34, 1.5);
 
     gl.depthMask(true);
     gl.disable(gl.BLEND);
@@ -657,7 +703,12 @@
     drawSolid(meshes.cylinder, basis([0, 0, 0], [0, 1, 0], LAMP.baseR, LAMP.baseH, LAMP.baseR), {
       color: palette.metal,
     });
-    drawSolid(meshes.cylinder, basis([0, LAMP.baseH, 0], [0, 1, 0], LAMP.baseR * 0.82, 0.018, LAMP.baseR * 0.82), {
+    // The lid is domed rather than flat. A perfectly flat top has one normal
+    // for the whole face, so it renders as one solid colour however bright the
+    // light is, and that is exactly what a pasted-on shape looks like. A shallow
+    // dome turns with the surface, so it shades across, catches the key light
+    // on one side and keeps a dark lip of the wall below it.
+    drawSolid(meshes.sphere, basis([0, LAMP.baseH, 0], [0, 1, 0], LAMP.baseR * 0.84, 0.034, LAMP.baseR * 0.84), {
       color: palette.metalTop,
     });
 
