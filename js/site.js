@@ -36,26 +36,13 @@
 
   let yank = () => {};
 
-  // Switching the lamp on lets the filament settle with a short, uneven ramp
-  // instead of a clean fade. Only when turning on, and never under reduced
-  // motion.
-  let warmTimer = 0;
-
-  const warmUp = () => {
-    clearTimeout(warmTimer);
-    btn.classList.remove('is-warming');
-    if (reduceMotion()) return;
-    void btn.offsetWidth; // restart the animation mid-flight
-    btn.classList.add('is-warming');
-    warmTimer = setTimeout(() => btn.classList.remove('is-warming'), 760);
-  };
-
+  // The lamp is on in both themes, so the flip only changes the room: no
+  // warm-up flicker on the way to light. `yank` still swings the chain.
   const flip = () => {
     const next = isDark() ? 'light' : 'dark';
     root.dataset.theme = next;
     try { localStorage.setItem('theme', next); } catch {}
     paint();
-    if (next === 'light') warmUp();
   };
 
   // Set when a chain drag ends so the click that follows does not flip twice.

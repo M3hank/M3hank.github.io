@@ -257,6 +257,7 @@
     uniform vec3 uWarm;
     uniform vec3 uEmissive;
     uniform vec3 uRimColor;
+    uniform vec3 uBounce;
     uniform vec3 uCam;
     uniform vec3 uKeyDir;
     uniform vec3 uFillDir;
@@ -285,6 +286,9 @@
       vec3 col = uColor * (uAmbient + uKey * key + 0.20 * fill);
       col += vec3(spec * 0.34) + uRimColor * rim * uRim;
       col += uEmissive + uWarm * inner;
+      // Light bounced off the pool on the wood climbs the base and the lower
+      // arm, which is what keeps the lamp from looking pasted onto the desk.
+      col += uBounce * (1.0 - smoothstep(0.0, 0.35, vW.y));
 
       gl_FragColor = vec4(col, 1.0);
     }
@@ -305,10 +309,11 @@
     precision mediump float;
     uniform vec3 uColor;
     uniform float uAlpha;
+    uniform float uFalloff;
     varying vec2 vP;
     void main() {
       float d = length(vP);
-      float a = uAlpha * pow(max(1.0 - d, 0.0), 2.2);
+      float a = uAlpha * pow(max(1.0 - d, 0.0), uFalloff);
       gl_FragColor = vec4(uColor * a, a);
     }
   `;
@@ -356,9 +361,10 @@
   let lastFrame = 0;
   let clock = 0;
 
-  const litStart = { from: 0, to: 0, at: 0, dur: 0, warm: false };
-
-  let lit = 0;
+  // The lamp is the light source in both themes, so it stays on. Only the
+  // room around it changes, and a lamp that dims itself while you are reading
+  // is a lamp that is broken.
+  const lit = 1;
   let chainAngle = 0;
   let chainVel = 0;
 
@@ -428,37 +434,6 @@
   LAMP.side = norm(cross(LAMP.axis, [0, 1, 0]));
   LAMP.anchor = add(LAMP.rim, scale(LAMP.side, LAMP.shadeR * 0.92));
   LAMP.bulb = sub(LAMP.rim, scale(LAMP.axis, 0.035));
-
-  const lerp = (a, b, t) => a + (b - a) * t;
-
-  const flicker = (t) => {
-    // The filament does not switch on evenly; see lamp-warm in the CSS.
-    if (t >= 1) return 1;
-    const keys = [
-      [0, 0], [0.2, 0.82], [0.28, 0.4], [0.4, 0.95], [0.5, 0.62], [1, 1],
-    ];
-    for (let k = 1; k < keys.length; k++) {
-      if (t <= keys[k][0]) {
-        const [t0, v0] = keys[k - 1];
-        const [t1, v1] = keys[k];
-        const u = (t - t0) / (t1 - t0);
-        const e = u * u * (3 - 2 * u);
-        return v0 + (v1 - v0) * e;
-      }
-    }
-    return 1;
-  };
-
-  const currentLit = (now) => {
-    if (!litStart.dur) return litStart.to;
-    // Clamp at both ends. The first frame after a switch is timestamped just
-    // before the flip, so t can dip below zero, and the easing and flicker
-    // curves both extrapolate wildly outside [0, 1].
-    const t = Math.max(0, Math.min((now - litStart.at) / litStart.dur, 1));
-    if (litStart.warm) return flicker(t);
-    const e = t * t * (3 - 2 * t);
-    return lerp(litStart.from, litStart.to, e);
-  };
 
   // ── WebGL setup ───────────────────────────────────────────────────────
 
@@ -532,6 +507,7 @@
       warm: uniform(solid, 'uWarm'),
       emissive: uniform(solid, 'uEmissive'),
       rimColor: uniform(solid, 'uRimColor'),
+      bounce: uniform(solid, 'uBounce'),
       cam: uniform(solid, 'uCam'),
       keyDir: uniform(solid, 'uKeyDir'),
       fillDir: uniform(solid, 'uFillDir'),
@@ -547,6 +523,7 @@
       vp: uniform(soft, 'uVP'),
       color: uniform(soft, 'uColor'),
       alpha: uniform(soft, 'uAlpha'),
+      falloff: uniform(soft, 'uFalloff'),
     };
     soft.a = { pos: aPosSoft };
 
@@ -597,7 +574,7 @@
     gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
   };
 
-  const drawSoft = (mesh, model, color, alpha) => {
+  const drawSoft = (mesh, model, color, alpha, falloff = 2.2) => {
     if (alpha <= 0.001) return;
     gl.useProgram(soft);
     gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
@@ -607,16 +584,16 @@
     gl.uniformMatrix4fv(soft.u.model, false, model);
     gl.uniform3fv(soft.u.color, color);
     gl.uniform1f(soft.u.alpha, alpha);
+    gl.uniform1f(soft.u.falloff, falloff);
     gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
   };
 
-  const draw = (now) => {
+  const draw = () => {
     if (!gl || !vp) return;
 
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     const dark = isDark();
-    lit = currentLit(now);
 
     const target = [0.06, 0.455, 0.015];
     const yaw = 0.63 + leanX + pointerX * 0.09;
@@ -646,10 +623,15 @@
     gl.uniform1f(solid.u.key, dark ? 0.7 : 1.0);
     gl.uniform1f(solid.u.ambient, dark ? 0.24 : 0.34);
     gl.uniform1f(solid.u.rim, dark ? 0.8 : 0.55);
-    gl.uniform3fv(solid.u.warm, scale(palette.warm, 0.85));
+    // Brass-lined shade: the bulb warms the inside of the cone, not a flat
+    // cream surface. The bounce is the light that comes back up off the pool
+    // on the wood, which is what seats the base on the desktop.
+    gl.uniform3fv(solid.u.warm, scale(palette.brass, 1.45));
+    gl.uniform3fv(solid.u.bounce, scale(palette.warm, dark ? 0.16 : 0.1));
 
-    // The wood catches a soft pool when the lamp is on, and the base always
-    // presses a small shadow into it.
+    // The wood catches the pool the shade throws, and the base sits in it: a
+    // tight contact shadow keeps it from floating, and a softer shape is the
+    // shadow the arm and shade cast out to one side.
     gl.useProgram(soft);
     gl.uniformMatrix4fv(soft.u.vp, false, mvp);
 
@@ -657,13 +639,16 @@
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
 
-    const poolModel = basis([LAMP.bulb[0], 0.004, LAMP.bulb[2]], [0, 1, 0], 0.44, 1, 0.31);
+    const poolModel = basis([LAMP.bulb[0], 0.004, LAMP.bulb[2]], [0, 1, 0], 0.46, 1, 0.32);
     gl.blendFunc(gl.ONE, gl.ONE); // additive for the light
-    drawSoft(meshes.disc, poolModel, palette.warm, 0.62 * lit);
+    drawSoft(meshes.disc, poolModel, palette.warm, (dark ? 0.78 : 0.6) * lit);
 
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const shadowModel = basis([0.02, 0.003, 0.02], [0, 1, 0], 0.36, 1, 0.23);
-    drawSoft(meshes.disc, shadowModel, [0, 0, 0], 0.38);
+    const castModel = basis([-0.055, 0.003, 0.055], [0, 1, 0], 0.34, 1, 0.17);
+    drawSoft(meshes.disc, castModel, [0, 0, 0], 0.3, 2.4);
+
+    const contactModel = basis([0.008, 0.0025, 0.006], [0, 1, 0], 0.29, 1, 0.24);
+    drawSoft(meshes.disc, contactModel, [0, 0, 0], 0.5, 3.2);
 
     gl.depthMask(true);
     gl.disable(gl.BLEND);
@@ -735,7 +720,7 @@
 
   const redraw = () => {
     if (!enabled) return;
-    draw(clock);
+    draw();
   };
 
   // ── animation ─────────────────────────────────────────────────────────
@@ -756,7 +741,7 @@
     leanX += (pointerX * 0 - leanX) * Math.min(1, dt * 4);
     leanY += (pointerY * 0 - leanY) * Math.min(1, dt * 4);
 
-    draw(now);
+    draw();
 
     if (mqReduce.matches) return; // static: render on demand only
     raf = requestAnimationFrame(step);
@@ -772,22 +757,10 @@
 
   let wasDark = null;
 
-  const syncTheme = (animate) => {
+  // Flipping the theme changes the room, not the lamp. The shade keeps its
+  // warmth and the chain keeps its swing, so nothing flashes as it redraws.
+  const syncTheme = () => {
     const dark = isDark();
-    const on = !dark;
-
-    // Sample the current brightness with the same clock currentLit expects.
-    // clock counts seconds; passing it here read as a timestamp weeks in the
-    // past and flicker() extrapolated the curve to a lit value of ~1000, which
-    // blew the shade out to white and spun the chain (its sway is lit-scaled).
-    lit = currentLit(performance.now());
-    litStart.from = lit;
-    litStart.to = on ? 1 : 0;
-    litStart.at = performance.now();
-    // The SVG only flickers when the visitor throws the switch, not on load.
-    const jump = !animate || mqReduce.matches;
-    litStart.dur = jump ? 0 : (on ? 760 : 420);
-    litStart.warm = !jump && on;
 
     // Label the button the way site.js does; the 3D lamp has no draggable
     // chain, so drop the "pull the chain" half of the hint.
@@ -796,15 +769,8 @@
     }
 
     if (wasDark !== null && wasDark !== dark && enabled) {
-      chainVel += 2.2; // a little tug as the switch is thrown
-      if (mqReduce.matches) {
-        litStart.dur = 0;
-        litStart.to = on ? 1 : 0;
-        lit = litStart.to;
-        redraw();
-        return;
-      }
-      start();
+      if (mqReduce.matches) redraw();
+      else start();
     }
     wasDark = dark;
   };
@@ -836,10 +802,6 @@
     btn.classList.add('has-3d');
     readPalette();
     wasDark = isDark();
-    lit = isDark() ? 0 : 1;
-    litStart.from = lit;
-    litStart.to = lit;
-    litStart.dur = 0;
 
     resize();
     if (mqReduce.matches) {
@@ -847,7 +809,7 @@
     } else {
       start();
     }
-    syncTheme(false);
+    syncTheme();
   };
 
   function disable() {
@@ -870,13 +832,13 @@
   // when the visitor has not chosen a side.
   observer = new MutationObserver(() => {
     readPalette();
-    syncTheme(true);
+    syncTheme();
   });
   observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   mqDark.addEventListener('change', () => {
     readPalette();
-    syncTheme(true);
+    syncTheme();
   });
 
   mqReduce.addEventListener('change', () => {

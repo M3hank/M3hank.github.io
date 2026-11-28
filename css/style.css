@@ -123,6 +123,9 @@ html {
   -webkit-text-size-adjust: 100%;
   /* The room: a desk surface the page lies on. */
   background-color: var(--desk-bg);
+  /* The lamp's footprint. Its light on the page is anchored to this width,
+     so the glow stays on the shade at every breakpoint. */
+  --lamp-w: 112px;
 }
 
 /* The desk itself does not scroll: the sheet slides over it, so anything
@@ -164,11 +167,13 @@ body {
   background-size: 768px 768px, auto;
   /* A sheet, not a panel: two slivers of paper underneath and a soft shadow
      onto the desk. The offsets are small on purpose, so the stack reads as
-     paper thickness rather than a drop shadow. */
+     paper thickness rather than a drop shadow. The shadow falls down and to
+     the left because the only light in the room is the lamp, up and to the
+     right. */
   box-shadow:
-    3px 4px 0 -1px var(--sheet1),
-    6px 8px 0 -2px var(--sheet2),
-    0 30px 64px -34px rgba(58, 40, 16, 0.55);
+    -3px 4px 0 -1px var(--sheet1),
+    -6px 8px 0 -2px var(--sheet2),
+    -10px 30px 64px -34px rgba(58, 40, 16, 0.55);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -362,7 +367,7 @@ input:focus-visible {
   top: 1rem;
   right: 1.5rem;
   z-index: 20;
-  width: 112px;
+  width: var(--lamp-w);
   margin: 0;
   padding: 0;
   border: 0;
@@ -412,26 +417,27 @@ input:focus-visible {
 
 /* The halo is CSS rather than geometry: a glow painted in the canvas would
    be cut off at the canvas edge, but an absolutely positioned gradient can
-   spill past the button. */
+   spill past the button. It is centred on the shade opening and no wider than
+   the shade, so the warmth gathers around the light and the base stays on the
+   wood instead of floating in a bubble. */
 .lamp-aura {
   display: none;
   position: absolute;
   left: 50%;
-  top: 3%;
+  top: 6%;
   z-index: 0;
-  width: 180%;
-  aspect-ratio: 1;
+  width: 148%;
+  height: 72%;
   transform: translate(-50%, 0);
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    rgba(247, 211, 141, 0.5),
-    rgba(247, 211, 141, 0.14) 52%,
+    rgba(247, 211, 141, 0.42),
+    rgba(247, 211, 141, 0.12) 52%,
     rgba(247, 211, 141, 0) 76%
   );
-  filter: blur(5px);
-  opacity: 0;
-  transition: opacity 0.5s ease;
+  filter: blur(6px);
+  opacity: 0.75;
   pointer-events: none;
 }
 
@@ -595,42 +601,25 @@ html[data-theme="light"] .lamp-aura {
   cursor: grabbing;
 }
 
-@media (prefers-color-scheme: light) {
-  html:not([data-theme="dark"]) .lamp-glow,
-  html:not([data-theme="dark"]) .lamp-pool,
-  html:not([data-theme="dark"]) .lamp-bulb {
-    opacity: 1;
-  }
-
-  html:not([data-theme="dark"]) .lamp-shade {
-    fill-opacity: 0.9;
-  }
-
-  html:not([data-theme="dark"]) .lamp-chain {
-    animation: lamp-sway 6s ease-in-out infinite;
-  }
-
-  html:not([data-theme="dark"]) .lamp-halo {
-    opacity: 1;
-    animation: halo-breathe 7s ease-in-out infinite;
-  }
-}
-
-html[data-theme="light"] .lamp-glow,
-html[data-theme="light"] .lamp-pool,
-html[data-theme="light"] .lamp-bulb {
+/* The lamp is the light source in both themes, so it is lit either way; what
+   changes around it is the room. Keeping these rules unconditional also means
+   the bulb, the shade and the halo do not re-transition when the theme swaps,
+   which is what used to flash the lamp white for a frame. */
+.lamp-glow,
+.lamp-pool,
+.lamp-bulb {
   opacity: 1;
 }
 
-html[data-theme="light"] .lamp-shade {
+.lamp-shade {
   fill-opacity: 0.9;
 }
 
-html[data-theme="light"] .lamp-chain {
+.lamp-chain {
   animation: lamp-sway 6s ease-in-out infinite;
 }
 
-html[data-theme="light"] .lamp-halo {
+.lamp-halo {
   opacity: 1;
   animation: halo-breathe 7s ease-in-out infinite;
 }
@@ -657,67 +646,6 @@ html[data-theme="light"] .lamp-halo {
   }
 }
 
-/* Turning the lamp on gives the filament a moment to settle: a short,
-   uneven ramp instead of a clean fade. Applied only when switching to light. */
-@keyframes lamp-warm {
-  0% {
-    opacity: 0;
-  }
-
-  20% {
-    opacity: 0.82;
-  }
-
-  28% {
-    opacity: 0.4;
-  }
-
-  40% {
-    opacity: 0.95;
-  }
-
-  50% {
-    opacity: 0.62;
-  }
-
-  100% {
-    opacity: 1;
-  }
-}
-
-@keyframes lamp-shade-warm {
-  0% {
-    fill-opacity: 0;
-  }
-
-  20% {
-    fill-opacity: 0.75;
-  }
-
-  28% {
-    fill-opacity: 0.36;
-  }
-
-  40% {
-    fill-opacity: 0.9;
-  }
-
-  50% {
-    fill-opacity: 0.58;
-  }
-
-  100% {
-    fill-opacity: 0.9;
-  }
-}
-
-#theme-toggle.is-warming .lamp-glow {
-  animation: lamp-warm 0.72s ease-out;
-}
-
-#theme-toggle.is-warming .lamp-shade {
-  animation: lamp-shade-warm 0.72s ease-out;
-}
 
 /* The pull bead is brass: enough of a warm note to catch the eye without
    competing with the shade. */
@@ -1023,7 +951,20 @@ html[data-theme="dark"] .pi-screen::after {
   }
 }
 
+/* The lamp grows with the window, so it reads as an object on the desk rather
+   than a badge in the corner. The clamp keeps it clear of the sheet at 1100px
+   and stops it from outgrowing the header nav on very wide screens. */
+@media (min-width: 1100px) {
+  html {
+    --lamp-w: clamp(136px, 13vw, 188px);
+  }
+}
+
 @media (max-width: 1099px) {
+  html {
+    --lamp-w: 76px;
+  }
+
   .site-head {
     position: relative;
   }
@@ -1032,7 +973,6 @@ html[data-theme="dark"] .pi-screen::after {
     position: absolute;
     top: 0;
     right: 0;
-    width: 76px;
   }
 
   .site-head nav {
@@ -1041,8 +981,8 @@ html[data-theme="dark"] .pi-screen::after {
 }
 
 @media (max-width: 720px) {
-  #theme-toggle {
-    width: 56px;
+  html {
+    --lamp-w: 56px;
   }
 
   .site-head nav {
@@ -1077,32 +1017,42 @@ main:focus {
   outline: none;
 }
 
-/* The lamp's light: a cone falling from the shade onto the page. Everything
-   outside the cone sits in warm shadow, so the paper reads as a page lit from
-   above rather than a flat tint. The veil is painted behind the text (a
-   negative z-index inside the card's own stacking context) so the paper dims
-   while the ink stays crisp.
+/* The desk lamp lights the page. Three soft layers, all anchored at the shade
+   opening, do the work: a hot core where the bulb shows, a broad warm pool
+   over the paper, and a long diagonal spill that fades as it crosses the desk.
+   There is no beam edge to catch the eye, so the light reads as falloff rather
+   than a drawn shape. The veil sits behind the text (a negative z-index inside
+   the sheet's own stacking context), so the paper is lit while the ink stays
+   crisp.
 
-   Below 1100px the lamp rides in the page header, so the cone is anchored to
-   the card's top-right corner and scrolls with it. From 1100px up the lamp is
-   fixed, and the cone is anchored to the shade and pinned to the viewport the
-   same way, so scrolling slides the page under a stationary pool of light. */
+   Below 1100px the lamp rides in the page header, so the light is anchored to
+   the sheet's top-right corner and scrolls with it. From 1100px up the lamp is
+   fixed, and the light is pinned to the viewport the same way, so scrolling
+   slides the page under a stationary pool. The lamp stays on in both themes:
+   dark mode is the same desk at night, with the same pool falling off into a
+   darker room. */
 body {
-  --light-x: calc(100% - 38px);
-  --light-y: 84px;
-  /* Turns the whole cone about the apex. Zero aims the bright sector down and
-     a little left, which suits the narrow layout where the lamp sits on the
-     card's corner; wide screens turn it further left onto the sheet. */
-  --light-aim: 0deg;
-  --light-cone:
-    rgba(92, 60, 16, 0.5) 0deg,
-    rgba(92, 60, 16, 0.5) 172deg,
-    rgba(92, 60, 16, 0.22) 183deg,
-    rgba(255, 208, 132, 0.26) 194deg,
-    rgba(255, 208, 132, 0.26) 230deg,
-    rgba(92, 60, 16, 0.22) 242deg,
-    rgba(92, 60, 16, 0.5) 251deg,
-    rgba(92, 60, 16, 0.5) 360deg;
+  --light-x: calc(100% - 2.5rem);
+  --light-y: 4rem;
+  --wash:
+    radial-gradient(
+      ellipse 26% 18% at var(--light-x) var(--light-y),
+      rgba(255, 212, 136, 0.5) 0%,
+      rgba(255, 212, 136, 0.16) 44%,
+      rgba(255, 212, 136, 0) 74%
+    ),
+    radial-gradient(
+      ellipse 62% 54% at var(--light-x) var(--light-y),
+      rgba(255, 203, 126, 0.2) 0%,
+      rgba(255, 215, 152, 0.1) 42%,
+      rgba(255, 226, 176, 0.02) 70%,
+      rgba(255, 226, 176, 0) 86%
+    ),
+    linear-gradient(
+      214deg,
+      rgba(255, 219, 160, 0.1) 0%,
+      rgba(255, 219, 160, 0) 40%
+    );
 }
 
 body::before {
@@ -1111,30 +1061,21 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-  background:
-    radial-gradient(
-      ellipse 42% 30% at var(--light-x) var(--light-y),
-      rgba(255, 202, 116, 0.22) 0%,
-      rgba(255, 214, 146, 0.1) 44%,
-      rgba(255, 224, 176, 0) 76%
-    ),
-    conic-gradient(
-      from var(--light-aim) at var(--light-x) var(--light-y),
-      var(--light-cone)
-    );
+  background: var(--wash);
+}
+
+/* The terminal is its own room: no desk lamp there. */
+body.term-mode::before {
+  display: none;
 }
 
 @media (min-width: 1100px) {
-  /* Lamp centre: viewport right edge minus its 1.5rem inset and half its
-     112px width, so the cone's apex stays under the shade. */
+  /* Shade mouth: the viewport's right edge minus the lamp's 1.5rem inset and
+     half its width, and 1rem down plus about 43% of its height. Both come
+     from --lamp-w, so the light stays on the shade at every size. */
   body {
-    --light-x: calc(100vw - 80px);
-    --light-y: 76px;
-    /* The lamp stands a few hundred pixels right of the sheet, so turn the
-       beam off the desk it used to cross and lay it over the page. */
-    --light-aim: 28deg;
+    --light-x: calc(100vw - 1.5rem - var(--lamp-w) * 0.5);
+    --light-y: calc(1rem + var(--lamp-w) * 0.66);
   }
 
   body::before {
@@ -1142,20 +1083,60 @@ body::before {
   }
 }
 
-/* The cone fades out as the room darkens, but it has to arrive with the light
-   theme in the same frame. The paper and the desk swap instantly, so fading
-   the cone in over half a second left the sheet sitting unshaded in full light
-   first: a white blink on every switch. */
-html[data-theme="light"] body:not(.term-mode)::before {
-  opacity: 1;
-  transition: none;
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) body {
+    --wash:
+      radial-gradient(
+        ellipse 27% 20% at var(--light-x) var(--light-y),
+        rgba(255, 198, 112, 0.34) 0%,
+        rgba(255, 198, 112, 0.1) 46%,
+        rgba(255, 198, 112, 0) 76%
+      ),
+      radial-gradient(
+        ellipse 66% 58% at var(--light-x) var(--light-y),
+        rgba(255, 188, 104, 0.15) 0%,
+        rgba(255, 198, 124, 0.07) 44%,
+        rgba(255, 206, 146, 0.015) 72%,
+        rgba(255, 206, 146, 0) 88%
+      ),
+      linear-gradient(
+        214deg,
+        rgba(255, 196, 120, 0.07) 0%,
+        rgba(255, 196, 120, 0) 38%
+      ),
+      radial-gradient(
+        ellipse 92% 82% at 0% 100%,
+        rgba(0, 0, 0, 0.34) 0%,
+        rgba(0, 0, 0, 0) 62%
+      );
+  }
 }
 
-@media (prefers-color-scheme: light) {
-  html:not([data-theme="dark"]) body:not(.term-mode)::before {
-    opacity: 1;
-    transition: none;
-  }
+html[data-theme="dark"] body {
+  --wash:
+    radial-gradient(
+      ellipse 27% 20% at var(--light-x) var(--light-y),
+      rgba(255, 198, 112, 0.34) 0%,
+      rgba(255, 198, 112, 0.1) 46%,
+      rgba(255, 198, 112, 0) 76%
+    ),
+    radial-gradient(
+      ellipse 66% 58% at var(--light-x) var(--light-y),
+      rgba(255, 188, 104, 0.15) 0%,
+      rgba(255, 198, 124, 0.07) 44%,
+      rgba(255, 206, 146, 0.015) 72%,
+      rgba(255, 206, 146, 0) 88%
+    ),
+    linear-gradient(
+      214deg,
+      rgba(255, 196, 120, 0.07) 0%,
+      rgba(255, 196, 120, 0) 38%
+    ),
+    radial-gradient(
+      ellipse 92% 82% at 0% 100%,
+      rgba(0, 0, 0, 0.34) 0%,
+      rgba(0, 0, 0, 0) 62%
+    );
 }
 
 .lead {
@@ -1788,8 +1769,6 @@ footer a:hover {
 
   .lamp-chain,
   .lamp-halo,
-  #theme-toggle.is-warming .lamp-glow,
-  #theme-toggle.is-warming .lamp-shade,
   .desk-pi.is-booting .pi-board,
   .pi-cursor,
   .pi-act {
