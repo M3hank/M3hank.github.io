@@ -422,17 +422,18 @@ input:focus-visible {
 
 /* The halo is CSS rather than geometry: a glow painted in the canvas would
    be cut off at the canvas edge, but an absolutely positioned gradient can
-   spill past the button. It is centred on the shade opening and no wider than
-   the shade, so the warmth gathers around the light and the base stays on the
-   wood instead of floating in a bubble. */
+   spill past the button. It sits on the shade, a third of the way down the
+   canvas in the steep view, and a little wider than the shade, so the warmth
+   gathers around the light and the base stays on the wood instead of floating
+   in a bubble. */
 .lamp-aura {
   display: none;
   position: absolute;
-  left: 50%;
-  top: 6%;
+  left: 39%;
+  top: 8%;
   z-index: 0;
-  width: 148%;
-  height: 72%;
+  width: 120%;
+  height: 52%;
   transform: translate(-50%, 0);
   border-radius: 50%;
   background: radial-gradient(
@@ -1081,25 +1082,27 @@ body.term-mode::before {
 }
 
 @media (min-width: 1100px) {
-  /* Shade mouth: the viewport's right edge minus the lamp's 1.5rem inset and
-     half its width, and 1rem down plus about 43% of its height. Both come
-     from --lamp-w, so the light stays on the shade at every size. */
+  /* The shade, measured off a render of the steep view: its rim sits at 61%
+     of the button's width in from the right edge and a third of its height
+     down. Both come from --lamp-w, so the light stays on the shade at every
+     size. */
   body {
-    --light-x: calc(100vw - 1.5rem - var(--lamp-w) * 0.5);
-    --light-y: calc(var(--lamp-top) + var(--lamp-w) * 0.66);
+    --light-x: calc(100vw - 1.5rem - var(--lamp-w) * 0.61);
+    --light-y: calc(var(--lamp-top) + var(--lamp-w) * 0.32);
 
-    /* The foot of the base: 55% of the button's width in from its right edge
-       and 86% of its height down. The pool is centred there so the wood it
-       stands on is the brightest and warmest part of the desk, which is what
-       separates a dark base from a dark desk at night. */
-    --lamp-foot-x: calc(100vw - 1.5rem - var(--lamp-w) * 0.55);
-    --lamp-foot-y: calc(var(--lamp-top) + var(--lamp-w) * 1.32);
+    /* The lamp's footprint: the base's foot is 55% of the button's width in
+       from its right edge and just over half its height down, but the pool is
+       centred halfway up the whole object, so it warms the wood under the
+       base and up around the shade together. Seen from above the lamp reads
+       as one patch of lit desk, not as a lamp standing in a circle. */
+    --lamp-foot-x: calc(100vw - 1.5rem - var(--lamp-w) * 0.57);
+    --lamp-foot-y: calc(var(--lamp-top) + var(--lamp-w) * 0.8);
     --lamp-pool: radial-gradient(
-      ellipse calc(var(--lamp-w) * 1.35) calc(var(--lamp-w) * 0.42) at
+      ellipse calc(var(--lamp-w) * 1.7) calc(var(--lamp-w) * 1.35) at
         var(--lamp-foot-x) var(--lamp-foot-y),
-      rgba(255, 198, 116, 0.28) 0%,
-      rgba(255, 198, 116, 0.12) 44%,
-      rgba(255, 198, 116, 0) 76%
+      rgba(255, 198, 116, 0.22) 0%,
+      rgba(255, 198, 116, 0.1) 42%,
+      rgba(255, 198, 116, 0) 78%
     );
   }
 

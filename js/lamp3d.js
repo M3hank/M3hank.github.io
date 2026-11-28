@@ -430,19 +430,19 @@
     baseH: 0.055,
     hubA: [0.005, 0.055, 0],
     hubB: [0.005, 0.17, 0],
-    elbow: [0.305, 0.455, 0.02],
-    shadeRimY: 0.70,
-    shadeRimX: 0.085,
-    shadeRimZ: 0.09,
-    shadeH: 0.245,
-    shadeR: 0.25,
+    elbow: [0.38, 0.56, 0.02],
+    shadeRimY: 0.8,
+    shadeRimX: -0.01,
+    shadeRimZ: 0.08,
+    shadeH: 0.215,
+    shadeR: 0.185,
   };
 
-  // Tipped a little further toward the camera than a shade that hangs plumb:
-  // from a camera above eye level, an upright shade hides its own lit
-  // interior, and the warm mouth of the shade is most of what says the lamp
-  // is switched on.
-  LAMP.axis = norm([0.26, -1, 0.36]); // points down, out of the shade
+  // Hangs close to plumb, tipped a touch toward the camera so the top ellipse
+  // is not a perfect circle and the shade still faces the room. The old tilt
+  // was much stronger because it existed to show the lit mouth of the shade,
+  // which a steep view from above cannot see at all.
+  LAMP.axis = norm([0.16, -1, 0.2]); // points down, out of the shade
   LAMP.rim = [LAMP.shadeRimX, LAMP.shadeRimY, LAMP.shadeRimZ];
   LAMP.top = sub(LAMP.rim, scale(LAMP.axis, LAMP.shadeH));
   LAMP.topR = LAMP.shadeR * 0.36;
@@ -611,17 +611,17 @@
 
     const dark = isDark();
 
-    // Looking down at the lamp from above eye level, like the rest of the
-    // scene is shot. The base has to show its whole top ellipse and desk has
-    // to be visible around its foot: a base seen almost edge-on reads as a
-    // disc standing upright on nothing, which is what "floating in the air"
-    // looks like. The pitch was 0.225, close enough to eye level that the lid
-    // was a sliver and the lamp belonged to a different camera from the
-    // desk it stands on.
-    const target = [0.085, 0.44, 0.015];
+    // The rest of the page is a flat lay: a sheet on a desk, a Pi photographed
+    // from directly above. So the lamp is shot from above too, at 55 degrees,
+    // the steepest angle that still reads as a 3/4 view. The top of the shade
+    // is a wide ellipse, the arm is foreshortened, and the whole top face of
+    // the base is visible. Anything shallower put the lamp side-on in a
+    // top-down scene, at 0.225 nearly edge-on, which is what made it look
+    // pasted into the corner instead of standing on the wood.
+    const target = [0.03, 0.43, 0];
     const yaw = 0.63 + leanX + pointerX * 0.09;
-    const pitch = 0.38 + leanY + pointerY * 0.05;
-    const dist = 2.56;
+    const pitch = 0.95 + leanY + pointerY * 0.05;
+    const dist = 2.0;
     const eye = add(target, scale([
       Math.sin(yaw) * Math.cos(pitch),
       Math.sin(pitch),
@@ -662,20 +662,29 @@
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
 
-    // The wide warm pool is CSS (body::before, pinned to the foot of the
-    // base), because light has to spill past the canvas edge and anything
-    // painted here is cut off at that edge, which shows up as a bright
-    // rectangle pasted on the wood. What stays here is only the glow that
-    // hugs the foot of the base and dies out well inside the frame.
-    const poolModel = basis([LAMP.bulb[0], 0.004, LAMP.bulb[2]], [0, 1, 0], 0.62, 1, 0.5);
+    // The wide warm pool is CSS (body::before, centred on the lamp), because
+    // light has to spill past the canvas edge and anything painted here is cut
+    // off at that edge, which shows up as a bright rectangle pasted on the
+    // wood. What stays here is only the glow that hugs the shade and dies out
+    // well inside the frame.
+    // Light spills out around the shade's silhouette and lands on the wood
+    // right next to it, so the glow belongs to the shade, not the base. Seen
+    // from above, that ring of wood is the only place the lamp's own light is
+    // visible at all: the mouth it used to shine out of now faces the desk.
+    const poolModel = basis([LAMP.rim[0], 0.004, LAMP.rim[2]], [0, 1, 0], 0.5, 1, 0.42);
     gl.blendFunc(gl.ONE, gl.ONE); // additive for the light
-    drawSoft(meshes.disc, poolModel, palette.warm, (dark ? 0.24 : 0.16) * lit, 3.0);
+    drawSoft(meshes.disc, poolModel, palette.warm, (dark ? 0.28 : 0.2) * lit, 2.4);
 
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     // Contact shadow, tinted like the wood's own shadow rather than black: a
-    // neutral black at this size reads as a drop shadow under a sticker.
-    const contactModel = basis([0.01, 0.0025, 0.005], [0, 1, 0], 0.38, 1, 0.35);
-    drawSoft(meshes.disc, contactModel, [0.07, 0.042, 0.022], 0.42, 1.8);
+    // neutral black at this size reads as a drop shadow under a sticker. It
+    // has to stay tight now that the whole disc is in view; a wide soft one
+    // rings the base like a crater. It sits a little of the way along the
+    // key light's shadow direction (opposite (x, z) of uKeyDir) and stops
+    // short of the canvas edge, because the light gets no room to fall here:
+    // the shade's shadow would land off the right of the frame.
+    const contactModel = basis([0.035, 0.0025, -0.045], [0, 1, 0], 0.3, 1, 0.27);
+    drawSoft(meshes.disc, contactModel, [0.07, 0.042, 0.022], 0.36, 2.4);
 
     // The dense band right at the rim. A disc whose alpha peaks in the middle
     // and falls off from there has almost nothing left at the silhouette, so
@@ -683,18 +692,8 @@
     // laid on top. This small disc is wider than the base and falls off
     // slowly at first, so what shows past the silhouette is a hard dark line
     // that fades within a couple of millimetres.
-    const rimModel = basis([0.008, 0.0024, 0.004], [0, 1, 0], 0.3, 1, 0.275);
-    drawSoft(meshes.disc, rimModel, [0.06, 0.036, 0.018], 0.85, 0.45);
-
-    // Everything on the desk is lit from the left, so the base throws a longer
-    // shadow to the right. Without it the dark ring around the foot is
-    // symmetrical, and a symmetrical shadow reads as a glow rather than as a
-    // shadow: it is the one asymmetry that tells the eye which way is down.
-    // It is centred well off the base so its own darkest point lands next to
-    // the base's lower right rather than under it, where the base hides it.
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const castModel = basis([0.17, 0.0022, 0.035], [0, 1, 0], 0.33, 1, 0.26);
-    drawSoft(meshes.disc, castModel, [0.07, 0.042, 0.022], dark ? 0.24 : 0.34, 1.5);
+    const rimModel = basis([0.008, 0.0024, 0.004], [0, 1, 0], 0.268, 1, 0.255);
+    drawSoft(meshes.disc, rimModel, [0.06, 0.036, 0.018], 0.8, 0.5);
 
     gl.depthMask(true);
     gl.disable(gl.BLEND);
