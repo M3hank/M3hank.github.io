@@ -265,6 +265,9 @@
     uniform float uAmbient;
     uniform float uRim;
     uniform float uInner;
+    uniform float uGlow;
+    uniform vec3 uBulb;
+    uniform float uBulbPow;
     varying vec3 vN;
     varying vec3 vW;
 
@@ -296,6 +299,23 @@
       // wall: the ramp has to start above the lid to leave the foot alone.
       col += vec3(spec * 0.34) + uRimColor * rim * uRim * smoothstep(0.09, 0.2, vW.y);
       col += uEmissive + uWarm * inner;
+      // Light grazing out of the mouth of a lit shade. From above the mouth
+      // itself is hidden, so the only place it can show on the shade's own
+      // surface is its lower silhouette, where the bulb's light skims along
+      // the metal. The height ramp keeps the warmth on the rim and off the
+      // cap, which sees none of the bulb.
+      float glow = uGlow * pow(1.0 - max(dot(n, v), 0.0), 2.0)
+                   * smoothstep(0.92, 0.80, vW.y);
+      col += uWarm * glow * 0.8;
+      // The bulb's own light on the lamp's own hardware. From above the bulb
+      // is hidden under the shade, but its light still falls on the base lid
+      // and the arm below it, and that warm patch on dark metal is what says
+      // the lamp is switched on rather than a prop standing in a bright room.
+      vec3 toBulb = uBulb - vW;
+      float bulbD = length(toBulb);
+      float bulb = max(dot(n, toBulb / max(bulbD, 0.0001)), 0.0)
+                   * uBulbPow / (1.0 + 6.0 * bulbD * bulbD);
+      col += uWarm * bulb;
       // Light bounced off the pool on the wood climbs the sides of the base,
       // never its top face, or the base gets a warm lid it should not have.
       float side = 1.0 - smoothstep(0.25, 0.8, abs(n.y));
@@ -529,6 +549,9 @@
       ambient: uniform(solid, 'uAmbient'),
       rim: uniform(solid, 'uRim'),
       inner: uniform(solid, 'uInner'),
+      glow: uniform(solid, 'uGlow'),
+      bulb: uniform(solid, 'uBulb'),
+      bulbPow: uniform(solid, 'uBulbPow'),
     };
     solid.a = { pos: aPosSolid, nrm: aNrm };
 
@@ -584,6 +607,7 @@
     gl.uniform3fv(solid.u.color, options.color);
     gl.uniform3fv(solid.u.emissive, options.emissive || [0, 0, 0]);
     gl.uniform1f(solid.u.inner, options.inner || 0);
+    gl.uniform1f(solid.u.glow, options.glow || 0);
 
     gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
   };
@@ -653,6 +677,11 @@
     // on the wood, which is what seats the base on the desktop.
     gl.uniform3fv(solid.u.warm, scale(palette.brass, 1.45));
     gl.uniform3fv(solid.u.bounce, scale(palette.warm, 0.21 * lit));
+    // The bulb as a real light in the scene, with distance falloff, so the
+    // hardware nearest it warms the most and the base lid picks up less. Off,
+    // it goes to zero and every surface reads as plain dark metal again.
+    gl.uniform3fv(solid.u.bulb, LAMP.bulb);
+    gl.uniform1f(solid.u.bulbPow, 1.1 * lit);
 
     // The wood catches the pool the shade throws, and the base sits in it: a
     // tight contact shadow keeps it from floating, and a softer shape is the
@@ -675,7 +704,14 @@
     // visible at all: the mouth it used to shine out of now faces the desk.
     const poolModel = basis([LAMP.rim[0], 0.004, LAMP.rim[2]], [0, 1, 0], 0.62, 1, 0.56);
     gl.blendFunc(gl.ONE, gl.ONE); // additive for the light
-    drawSoft(meshes.disc, poolModel, palette.warm, 0.52 * lit, 2.0);
+    drawSoft(meshes.disc, poolModel, palette.warm, 0.6 * lit, 2.0);
+
+    // Light escaping the mouth of the shade. The shade and the base hide the
+    // middle of this disc, so what is left is a warm ring on the wood at the
+    // shade's silhouette: from above that ring is the clearest sign that the
+    // lamp is on, because the mouth it shines out of faces the desk.
+    const mouthModel = basis(LAMP.rim, [0, 1, 0], LAMP.shadeR * 1.3, 1, LAMP.shadeR * 1.3);
+    drawSoft(meshes.disc, mouthModel, palette.warm, 0.5 * lit, 2.4);
 
     // A crown of light at the cap. From straight above, the bulb and the lit
     // inside of the shade are hidden by the shade itself, so the glow leaking
@@ -757,6 +793,11 @@
       color: palette.metal,
       // Only the lit underside glows; off, it is dark metal, like the SVG.
       inner: lit,
+      // The light pours out of the mouth and bounces straight back up off the
+      // wood, so the shade's lower silhouette carries a warm rim. Along with
+      // the pool and the mouth ring this is what says the lamp is on; the lit
+      // interior itself is facing the desk and cannot be seen from up here.
+      glow: lit,
       emissive: scale(palette.warm, 0.075 * lit),
     });
 
