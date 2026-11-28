@@ -373,10 +373,8 @@
   let lastFrame = 0;
   let clock = 0;
 
-  // The lamp is the light source in both themes, so it stays on. Only the
-  // room around it changes, and a lamp that dims itself while you are reading
-  // is a lamp that is broken.
-  const lit = 1;
+  // The lamp is on in the light theme and off in the dark one, so the bulb,
+  // the glow on the wood and the warm bounce on the shade all key off this.
   let chainAngle = 0;
   let chainVel = 0;
 
@@ -610,6 +608,10 @@
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     const dark = isDark();
+    // Light theme: the lamp is the light source. Dark theme: the room is lit
+    // some other way and the lamp is switched off, so nothing warm comes out
+    // of it.
+    const lit = dark ? 0 : 1;
 
     // The rest of the page is a flat lay: a sheet on a desk, a Pi photographed
     // from directly above. So the lamp is shot from above too, at 55 degrees,
@@ -632,9 +634,9 @@
     const mvp = mul(vp, view);
 
     // Gentle idle sway and a spring that settles after a pull. The chain is
-    // the only part that moves with the light; everything else is still.
+    // physically a hanging thing, so it swings whether the lamp is on or off.
     const reduce = mqReduce.matches;
-    const sway = reduce ? 0 : Math.sin(clock * 1.05) * 0.045 * lit;
+    const sway = reduce ? 0 : Math.sin(clock * 1.05) * 0.045;
     const angle = chainAngle + sway;
 
     gl.useProgram(solid);
@@ -650,7 +652,7 @@
     // cream surface. The bounce is the light that comes back up off the pool
     // on the wood, which is what seats the base on the desktop.
     gl.uniform3fv(solid.u.warm, scale(palette.brass, 1.45));
-    gl.uniform3fv(solid.u.bounce, scale(palette.warm, dark ? 0.22 : 0.13));
+    gl.uniform3fv(solid.u.bounce, scale(palette.warm, 0.21 * lit));
 
     // The wood catches the pool the shade throws, and the base sits in it: a
     // tight contact shadow keeps it from floating, and a softer shape is the
@@ -671,9 +673,23 @@
     // right next to it, so the glow belongs to the shade, not the base. Seen
     // from above, that ring of wood is the only place the lamp's own light is
     // visible at all: the mouth it used to shine out of now faces the desk.
-    const poolModel = basis([LAMP.rim[0], 0.004, LAMP.rim[2]], [0, 1, 0], 0.5, 1, 0.42);
+    const poolModel = basis([LAMP.rim[0], 0.004, LAMP.rim[2]], [0, 1, 0], 0.62, 1, 0.56);
     gl.blendFunc(gl.ONE, gl.ONE); // additive for the light
-    drawSoft(meshes.disc, poolModel, palette.warm, (dark ? 0.28 : 0.2) * lit, 2.4);
+    drawSoft(meshes.disc, poolModel, palette.warm, 0.52 * lit, 2.0);
+
+    // A crown of light at the cap. From straight above, the bulb and the lit
+    // inside of the shade are hidden by the shade itself, so the glow leaking
+    // out of the top is what tells you the lamp is switched on. It is drawn
+    // before the metal, so the cap occludes the middle and what shows is the
+    // rim of light around the crown and on the wood right beside it.
+    const crownModel = basis(
+      add(LAMP.top, scale(LAMP.axis, -0.045)),
+      [0, 1, 0],
+      LAMP.topR * 1.75,
+      1,
+      LAMP.topR * 1.75
+    );
+    drawSoft(meshes.disc, crownModel, palette.warm, 0.38 * lit, 1.5);
 
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     // Contact shadow, tinted like the wood's own shadow rather than black: a
@@ -741,7 +757,7 @@
       color: palette.metal,
       // Only the lit underside glows; off, it is dark metal, like the SVG.
       inner: lit,
-      emissive: scale(palette.warm, 0.04 * lit),
+      emissive: scale(palette.warm, 0.075 * lit),
     });
 
     // The bulb sits just inside the opening, mostly hidden from this angle.

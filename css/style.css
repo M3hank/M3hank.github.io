@@ -443,7 +443,9 @@ input:focus-visible {
     rgba(247, 211, 141, 0) 76%
   );
   filter: blur(6px);
-  opacity: 0.75;
+  /* Off until a theme says the lamp is on. The light theme turns it up, the
+     dark theme leaves it at zero along with the rest of the lamp's light. */
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -607,10 +609,9 @@ html[data-theme="light"] .lamp-aura {
   cursor: grabbing;
 }
 
-/* The lamp is the light source in both themes, so it is lit either way; what
-   changes around it is the room. Keeping these rules unconditional also means
-   the bulb, the shade and the halo do not re-transition when the theme swaps,
-   which is what used to flash the lamp white for a frame. */
+/* The lamp is on in the light theme: bulb, pool, halo and the lit underside
+   of the shade. The chain swings either way, because a hanging chain is still
+   a hanging chain when the switch is off. */
 .lamp-glow,
 .lamp-pool,
 .lamp-bulb {
@@ -628,6 +629,42 @@ html[data-theme="light"] .lamp-aura {
 .lamp-halo {
   opacity: 1;
   animation: halo-breathe 7s ease-in-out infinite;
+}
+
+/* In the dark theme the lamp is switched off. Nothing warm comes out of it:
+   no bulb, no pool on the wood, no halo, and the shade is plain dark metal
+   again. The room is lit some other way, and the light on the page comes from
+   there, not from the desk. */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .lamp-glow,
+  html:not([data-theme="light"]) .lamp-pool,
+  html:not([data-theme="light"]) .lamp-bulb {
+    opacity: 0;
+  }
+
+  html:not([data-theme="light"]) .lamp-shade {
+    fill-opacity: 0;
+  }
+
+  html:not([data-theme="light"]) .lamp-halo {
+    opacity: 0;
+    animation: none;
+  }
+}
+
+html[data-theme="dark"] .lamp-glow,
+html[data-theme="dark"] .lamp-pool,
+html[data-theme="dark"] .lamp-bulb {
+  opacity: 0;
+}
+
+html[data-theme="dark"] .lamp-shade {
+  fill-opacity: 0;
+}
+
+html[data-theme="dark"] .lamp-halo {
+  opacity: 0;
+  animation: none;
 }
 
 @keyframes lamp-sway {
@@ -1023,23 +1060,50 @@ main:focus {
   outline: none;
 }
 
-/* The desk lamp lights the page. Three soft layers, all anchored at the shade
-   opening, do the work: a hot core where the bulb shows, a broad warm pool
-   over the paper, and a long diagonal spill that fades as it crosses the desk.
-   There is no beam edge to catch the eye, so the light reads as falloff rather
-   than a drawn shape. The veil sits behind the text (a negative z-index inside
-   the sheet's own stacking context), so the paper is lit while the ink stays
+/* The light theme is a desk with the lamp switched on. A cone falls from the
+   shade across the sheet: the paper is warmed by the beam, from the top-right
+   corner nearest the bulb down to the far corner, and the wood around it falls
+   into shadow, so the page is the only thing the lamp reaches. A cone wide
+   enough to cover a rectangle also crosses the wood beside it, so on wide
+   screens the margins are shaded back down on top of the beam: the light stops
+   at the edge of the paper and never reaches the borders of the desk. The pool
+   under the lamp's own base stays lit, because a lamp lights the desk it
+   stands on. The veil sits behind the text (a negative z-index inside the
+   sheet's own stacking context), so the paper is lit while the ink stays
    crisp.
 
    Below 1100px the lamp rides in the page header, so the light is anchored to
    the sheet's top-right corner and scrolls with it. From 1100px up the lamp is
    fixed, and the light is pinned to the viewport the same way, so scrolling
-   slides the page under a stationary pool. The lamp stays on in both themes:
-   dark mode is the same desk at night, with the same pool falling off into a
-   darker room. */
+   slides the page under a stationary pool.
+
+   The dark theme is the same desk after dark, with the lamp switched off:
+   there is no cone, no pool and no warm wash, only the dim room the page sits
+   in. The light there comes from the room, not from the shade, and that is the
+   whole difference between the themes. */
 body {
   --light-x: calc(100% - 2.5rem);
   --light-y: 4rem;
+  /* Turns the cone about the apex. Zero aims the lit sector down and a little
+     left, which suits the narrow layout where the lamp sits on the sheet's
+     corner; wide screens turn it further left so the beam lands on the page
+     instead of the wood beside it. */
+  --light-aim: 0deg;
+  /* The lit sector runs from 194 to 230 degrees, with a soft lip on each side
+     so the edge of the beam never reads as a line. Everything outside it is
+     the shadow the desk falls into when the lamp is the only light in the
+     room. Wide screens widen the beam over the whole sheet further down; this
+     is the version for the narrow layout, where the lamp sits on the sheet's
+     own corner and the desk is not in the picture. */
+  --light-cone:
+    rgba(84, 53, 17, 0.34) 0deg,
+    rgba(84, 53, 17, 0.34) 166deg,
+    rgba(84, 53, 17, 0.14) 182deg,
+    rgba(255, 241, 208, 0.44) 194deg,
+    rgba(255, 241, 208, 0.44) 230deg,
+    rgba(84, 53, 17, 0.14) 242deg,
+    rgba(84, 53, 17, 0.34) 258deg,
+    rgba(84, 53, 17, 0.34) 360deg;
   /* The pool the lamp throws on the wood around its own foot. It is one of
      the washes rather than part of the canvas because the lamp has to light
      the desk past the edge of its frame; on wide screens it is filled in
@@ -1048,22 +1112,19 @@ body {
   --wash:
     var(--lamp-pool),
     radial-gradient(
-      ellipse 26% 18% at var(--light-x) var(--light-y),
-      rgba(255, 212, 136, 0.5) 0%,
-      rgba(255, 212, 136, 0.16) 44%,
-      rgba(255, 212, 136, 0) 74%
-    ),
-    radial-gradient(
-      ellipse 62% 54% at var(--light-x) var(--light-y),
-      rgba(255, 203, 126, 0.2) 0%,
-      rgba(255, 215, 152, 0.1) 42%,
-      rgba(255, 226, 176, 0.02) 70%,
-      rgba(255, 226, 176, 0) 86%
+      ellipse 24% 17% at var(--light-x) var(--light-y),
+      rgba(255, 228, 174, 0.5) 0%,
+      rgba(255, 228, 174, 0.16) 44%,
+      rgba(255, 228, 174, 0) 74%
     ),
     linear-gradient(
       214deg,
-      rgba(255, 219, 160, 0.1) 0%,
-      rgba(255, 219, 160, 0) 40%
+      rgba(255, 228, 180, 0.12) 0%,
+      rgba(255, 228, 180, 0) 44%
+    ),
+    conic-gradient(
+      from var(--light-aim) at var(--light-x) var(--light-y),
+      var(--light-cone)
     );
 }
 
@@ -1076,8 +1137,22 @@ body::before {
   background: var(--wash);
 }
 
+/* The beam lives on its own layer so it can be clipped to the sheet. Below
+   1100px the cone sits in --wash, which is already confined to the paper
+   box; on wide screens --wash covers the viewport, so the beam is split out
+   and cut back to the paper's edges. */
+body::after {
+  content: "";
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
 /* The terminal is its own room: no desk lamp there. */
-body.term-mode::before {
+body.term-mode::before,
+body.term-mode::after {
   display: none;
 }
 
@@ -1090,6 +1165,12 @@ body.term-mode::before {
     --light-x: calc(100vw - 1.5rem - var(--lamp-w) * 0.61);
     --light-y: calc(var(--lamp-top) + var(--lamp-w) * 0.32);
 
+    /* The lamp hangs to the right of the sheet, so turn the beam off the wood
+       it would cross and lay it along the column: from the shade's rim to the
+       middle of the sheet is a little past straight down-left at every width
+       in the clamp, so one angle holds for all of them. */
+    --light-aim: 31deg;
+
     /* The lamp's footprint: the base's foot is 55% of the button's width in
        from its right edge and just over half its height down, but the pool is
        centred halfway up the whole object, so it warms the wood under the
@@ -1100,73 +1181,109 @@ body.term-mode::before {
     --lamp-pool: radial-gradient(
       ellipse calc(var(--lamp-w) * 1.7) calc(var(--lamp-w) * 1.35) at
         var(--lamp-foot-x) var(--lamp-foot-y),
-      rgba(255, 198, 116, 0.22) 0%,
-      rgba(255, 198, 116, 0.1) 42%,
+      rgba(255, 198, 116, 0.3) 0%,
+      rgba(255, 198, 116, 0.14) 42%,
       rgba(255, 198, 116, 0) 78%
     );
+
+    /* The sheet's face runs from 209 to 277 degrees as seen from the shade,
+       so the beam is set out to 205-281 and eased toward the bulb, where the
+       light is strongest: the paper is brightest at its top-right corner and
+       softens toward the far corner, the way a real beam falls off across a
+       page. The lip is wide enough that no edge of the sector lands as a
+       line. */
+    --light-cone:
+      rgba(64, 41, 16, 0.1) 0deg,
+      rgba(64, 41, 16, 0.1) 156deg,
+      rgba(64, 41, 16, 0.03) 168deg,
+      rgba(255, 241, 208, 0.21) 178deg,
+      rgba(255, 236, 196, 0.33) 208deg,
+      rgba(255, 232, 184, 0.43) 234deg,
+      rgba(255, 228, 174, 0.5) 248deg,
+      rgba(64, 41, 16, 0.03) 260deg,
+      rgba(64, 41, 16, 0.1) 274deg,
+      rgba(64, 41, 16, 0.1) 360deg;
+
+    /* The cone itself is painted on body::after, clipped to the sheet, so the
+       beam lands on the paper and never on the wood. This layer is what the
+       wood sees: the pool under the lamp's own base, the bloom around the
+       shade, and the desk falling into shadow either side of the sheet. The
+       two shadows stop exactly at the paper's edges. */
+    --wash:
+      var(--lamp-pool),
+      radial-gradient(
+        ellipse 36% 26% at var(--light-x) var(--light-y),
+        rgba(255, 228, 174, 0.5) 0%,
+        rgba(255, 228, 174, 0.18) 46%,
+        rgba(255, 228, 174, 0) 76%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(58, 37, 14, 0.4) 0,
+        rgba(58, 37, 14, 0.36) calc((100% - 46rem) / 2 - 230px),
+        rgba(58, 37, 14, 0) calc((100% - 46rem) / 2)
+      ),
+      linear-gradient(
+        270deg,
+        rgba(58, 37, 14, 0.4) 0,
+        rgba(58, 37, 14, 0.36) calc((100% - 46rem) / 2 - 230px),
+        rgba(58, 37, 14, 0) calc((100% - 46rem) / 2)
+      );
+
+    /* The beam: the diagonal spill and the cone, clipped below to the sheet. */
+    --light-beam:
+      linear-gradient(
+        214deg,
+        rgba(255, 228, 180, 0.16) 0%,
+        rgba(255, 228, 180, 0) 46%
+      ),
+      conic-gradient(
+        from var(--light-aim) at var(--light-x) var(--light-y),
+        var(--light-cone)
+      );
   }
 
   body::before {
     position: fixed;
   }
+
+  body::after {
+    display: block;
+    background: var(--light-beam);
+    /* Only the sheet is lit: the mask runs from the paper's top edge to its
+       bottom and from its left edge to its right, and the desk outside that
+       rectangle gets no beam at all. */
+    clip-path: inset(
+      2rem
+      calc((100% - 46rem) / 2)
+      2rem
+      calc((100% - 46rem) / 2)
+    );
+  }
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) body {
-    --wash:
-      var(--lamp-pool),
-      radial-gradient(
-        ellipse 27% 20% at var(--light-x) var(--light-y),
-        rgba(255, 198, 112, 0.34) 0%,
-        rgba(255, 198, 112, 0.1) 46%,
-        rgba(255, 198, 112, 0) 76%
-      ),
-      radial-gradient(
-        ellipse 66% 58% at var(--light-x) var(--light-y),
-        rgba(255, 188, 104, 0.15) 0%,
-        rgba(255, 198, 124, 0.07) 44%,
-        rgba(255, 206, 146, 0.015) 72%,
-        rgba(255, 206, 146, 0) 88%
-      ),
-      linear-gradient(
-        214deg,
-        rgba(255, 196, 120, 0.07) 0%,
-        rgba(255, 196, 120, 0) 38%
-      ),
-      radial-gradient(
-        ellipse 92% 82% at 0% 100%,
-        rgba(0, 0, 0, 0.34) 0%,
-        rgba(0, 0, 0, 0) 62%
-      );
-  }
-}
-
-html[data-theme="dark"] body {
-  --wash:
-    var(--lamp-pool),
-    radial-gradient(
-      ellipse 27% 20% at var(--light-x) var(--light-y),
-      rgba(255, 198, 112, 0.34) 0%,
-      rgba(255, 198, 112, 0.1) 46%,
-      rgba(255, 198, 112, 0) 76%
-    ),
-    radial-gradient(
-      ellipse 66% 58% at var(--light-x) var(--light-y),
-      rgba(255, 188, 104, 0.15) 0%,
-      rgba(255, 198, 124, 0.07) 44%,
-      rgba(255, 206, 146, 0.015) 72%,
-      rgba(255, 206, 146, 0) 88%
-    ),
-    linear-gradient(
-      214deg,
-      rgba(255, 196, 120, 0.07) 0%,
-      rgba(255, 196, 120, 0) 38%
-    ),
-    radial-gradient(
+    /* After dark the lamp is switched off, so the room's own light is all
+       there is: a dim falloff into the corner of the desk, and no warm patch,
+       no beam and no pool on the wood. */
+    --wash: radial-gradient(
       ellipse 92% 82% at 0% 100%,
       rgba(0, 0, 0, 0.34) 0%,
       rgba(0, 0, 0, 0) 62%
     );
+    --light-beam: none;
+  }
+}
+
+html[data-theme="dark"] body {
+  /* Same as the media block above: the dark theme is the lamp off. */
+  --wash: radial-gradient(
+    ellipse 92% 82% at 0% 100%,
+    rgba(0, 0, 0, 0.34) 0%,
+    rgba(0, 0, 0, 0) 62%
+  );
+  --light-beam: none;
 }
 
 .lead {
