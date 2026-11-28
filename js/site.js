@@ -272,145 +272,66 @@
   }
 })();
 
-// A small single-board computer lies in the corner of the desk on wide
-// screens, its status display still scrolling a boot log. It is a second way
-// into the terminal, so it is a real link: modified clicks and middle clicks
-// behave normally, and only a plain click puts the display to sleep before
-// the shell takes over.
+// A real Raspberry Pi Zero lies in the corner of the desk on wide screens,
+// running a tiny console on its status display: the boot log scrolls past,
+// then a clock, a prompt and the occasional command take over. It is a second
+// way into the terminal, so it is a real link: modified clicks and middle
+// clicks behave normally, and only a plain click puts the display to sleep
+// before the shell takes over.
 (() => {
   if (document.body.classList.contains('term-mode')) return;
+
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  // The glass of the display inside the photograph. These numbers are image
+  // pixels, and the SVG viewBox is the image's natural size, so the live
+  // canvas lands on the screen without measuring anything at runtime. The
+  // matrix is the affine map from the canvas rectangle onto the glass, which
+  // sits a degree or so off square in the shot.
+  const BED_W = 142;
+  const BED_H = 78;
+  const BED_MATRIX = 'matrix(0.99988 -0.0176 0.0129 0.99992 40.5 9.5)';
+
+  const reduce = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const link = document.createElement('a');
   link.className = 'desk-pi';
   link.href = '/terminal/';
   link.setAttribute('aria-label', 'Open the terminal');
   link.title = 'Open the terminal';
-  link.innerHTML = `
-    <svg viewBox="0 0 180 144" fill="none" aria-hidden="true">
-      <defs>
-        <filter id="pi-soft" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="3.5"/>
-        </filter>
-        <filter id="pi-glow" x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="8"/>
-        </filter>
-        <linearGradient id="pi-metal" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#e2e5df"/>
-          <stop offset="0.45" stop-color="#aab0aa"/>
-          <stop offset="1" stop-color="#7d837e"/>
-        </linearGradient>
-        <pattern id="pi-pinholes" x="31" y="9" width="5.1" height="14"
-                 patternUnits="userSpaceOnUse">
-          <circle class="pi-pin" cx="2.55" cy="4.2" r="0.72"/>
-          <circle class="pi-pin" cx="2.55" cy="9.8" r="0.72"/>
-        </pattern>
-        <clipPath id="pi-screen-clip">
-          <rect x="42" y="34" width="80" height="44" rx="1.5"/>
-        </clipPath>
-      </defs>
 
-      <!-- shadow and display light on the desk -->
-      <rect class="pi-shadow" x="10" y="14" width="152" height="108" rx="8"
-            filter="url(#pi-soft)"/>
-      <rect class="pi-shadow" x="158" y="56" width="20" height="30" rx="3"
-            filter="url(#pi-soft)"/>
-      <ellipse class="pi-halo" cx="82" cy="56" rx="58" ry="34"
-               filter="url(#pi-glow)"/>
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('class', 'desk-pi-art');
+  svg.setAttribute('viewBox', '0 0 277 181');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
 
-      <!-- board -->
-      <rect class="pi-board-thickness" x="7.5" y="10" width="152" height="108" rx="6"/>
-      <rect class="pi-board" x="6" y="8" width="152" height="108" rx="6"/>
-      <rect class="pi-board-edge" x="7" y="9" width="150" height="106" rx="5.2"/>
+  const art = document.createElementNS(SVGNS, 'image');
+  art.setAttribute('href', '/img/desk-pi.webp');
+  art.setAttribute('width', '277');
+  art.setAttribute('height', '181');
 
-      <!-- forty-pin header along the top edge -->
-      <rect class="pi-header" x="26" y="9" width="112" height="14" rx="1"/>
-      <rect x="31" y="9" width="102" height="14" fill="url(#pi-pinholes)"/>
+  const fo = document.createElementNS(SVGNS, 'foreignObject');
+  fo.setAttribute('x', '0');
+  fo.setAttribute('y', '0');
+  fo.setAttribute('width', String(BED_W));
+  fo.setAttribute('height', String(BED_H));
+  fo.setAttribute('transform', BED_MATRIX);
 
-      <!-- chips and passives -->
-      <rect class="pi-chip" x="130" y="30" width="20" height="16" rx="0.8"/>
-      <rect class="pi-chip" x="126" y="84" width="20" height="14" rx="0.8"/>
-      <rect class="pi-chip" x="12" y="82" width="20" height="16" rx="0.8"/>
-      <rect class="pi-chip" x="12" y="30" width="12" height="10" rx="0.6"/>
-      <g class="pi-cap">
-        <circle cx="36" cy="106" r="1.1"/>
-        <circle cx="50" cy="107" r="1.1"/>
-        <circle cx="112" cy="106" r="1.1"/>
-        <circle cx="134" cy="54" r="1"/>
-        <circle cx="150" cy="60" r="1"/>
-        <circle cx="22" cy="46" r="0.9"/>
-        <circle cx="24" cy="72" r="0.9"/>
-      </g>
+  const screen = document.createElement('canvas');
+  screen.className = 'desk-pi-screen';
+  screen.width = BED_W * 3;
+  screen.height = BED_H * 3;
 
-      <!-- silkscreen -->
-      <g class="pi-silk" font-family="JetBrains Mono, monospace" font-size="2.4">
-        <text x="10" y="76">RASPBERRY PI</text>
-        <text x="63" y="110">HDMI</text>
-        <text x="95" y="110">PWR</text>
-      </g>
-
-      <!-- mounting holes -->
-      <g>
-        <circle class="pi-hole" cx="16" cy="20" r="4.4"/>
-        <circle class="pi-hole-inner" cx="16" cy="20" r="2.1"/>
-        <circle class="pi-hole" cx="148" cy="20" r="4.4"/>
-        <circle class="pi-hole-inner" cx="148" cy="20" r="2.1"/>
-        <circle class="pi-hole" cx="16" cy="104" r="4.4"/>
-        <circle class="pi-hole-inner" cx="16" cy="104" r="2.1"/>
-        <circle class="pi-hole" cx="148" cy="104" r="4.4"/>
-        <circle class="pi-hole-inner" cx="148" cy="104" r="2.1"/>
-      </g>
-
-      <!-- microSD, micro-USB, mini-HDMI -->
-      <rect class="pi-port" x="30" y="110.5" width="26" height="5.6" rx="0.8"/>
-      <rect class="pi-port-hole" x="33" y="112.4" width="19" height="1.4" rx="0.4"/>
-      <rect class="pi-port" x="0.5" y="52" width="8" height="14" rx="1.2"/>
-      <rect class="pi-port-hole" x="1.8" y="54.5" width="4" height="9" rx="0.6"/>
-      <rect class="pi-port" x="62" y="112" width="26" height="9" rx="1"/>
-      <rect class="pi-port-hole" x="66" y="116.4" width="18" height="3.4" rx="0.5"/>
-      <rect class="pi-port" x="94" y="112" width="17" height="9" rx="1"/>
-
-      <!-- USB adapter in the right edge -->
-      <rect class="pi-adapter-body" x="156" y="50" width="13" height="38" rx="2"/>
-      <rect class="pi-usb-shell" x="160" y="55" width="17" height="28" rx="1.5"/>
-      <rect class="pi-usb-slot" x="169.5" y="61" width="7" height="16" rx="0.8"/>
-
-      <!-- status display -->
-      <g class="pi-screen-group">
-        <rect class="pi-module" x="36" y="28" width="92" height="56" rx="2.5"/>
-        <rect class="pi-screen" x="42" y="34" width="80" height="44" rx="1.5"/>
-        <g clip-path="url(#pi-screen-clip)">
-          <path class="pi-sheen" d="M42 76L122 38v12L42 88z"/>
-          <text class="pi-bootlog">
-            <tspan x="44" y="41">b.3311513] g_ether gadget: high speed</tspan>
-            <tspan x="44" y="44.05">b.3311520] usb0: MAC 0a:48:0a:ab</tspan>
-            <tspan x="44" y="47.1">b.3311424] g_ether gadget: ttyGS0</tspan>
-            <tspan x="44" y="50.15">1..d0a3d7</tspan>
-            <tspan x="44" y="53.2">b.3311786] g_ether gadget: Ethernet</tspan>
-            <tspan x="44" y="56.25">adapter: version: RNDIS/Ethernet</tspan>
-            <tspan x="44" y="59.3">b.3311803] g_ether gadget: g_ether r</tspan>
-            <tspan x="44" y="62.35">eady</tspan>
-            <tspan x="44" y="65.4">0.7705701] dwc2 20980000.usb: new de</tspan>
-            <tspan x="44" y="68.45">vice, high-speed</tspan>
-            <tspan x="44" y="71.5">Started systemd-networkd.service</tspan>
-            <tspan x="44" y="74.55">Network configuration.</tspan>
-          </text>
-          <rect class="pi-cursor" x="84" y="72.4" width="2.2" height="2.5"/>
-        </g>
-      </g>
-
-      <!-- the cable trailing off the front edge -->
-      <rect class="pi-cable-conn" x="95" y="114" width="15" height="10" rx="1.5"/>
-      <rect class="pi-cable-boot" x="93" y="122" width="19" height="13" rx="3"/>
-      <path class="pi-cable-shadow" d="M102.5 133v2c0 4 2 6 6 7l13 2"/>
-      <path class="pi-cable" d="M102.5 132v2c0 4 2 6 6 7l13 2"/>
-    </svg>`;
+  fo.append(screen);
+  svg.append(art, fo);
+  link.append(svg);
 
   link.addEventListener('click', (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     try { sessionStorage.setItem('term-boot', '1'); } catch {}
-
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;
+    if (reduce()) return;
 
     event.preventDefault();
     link.classList.add('is-booting');
@@ -418,4 +339,162 @@
   });
 
   document.body.append(link);
+
+  const ctx = screen.getContext('2d');
+  if (!ctx) return;
+
+  // ── the display ─────────────────────────────────────────────────────────
+  // One canvas pixel is a third of an image pixel, which is more than the
+  // browser ever shows, but it keeps the text from crawling as it is scaled.
+  ctx.scale(3, 3);
+
+  const FAMILY = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+  const TEXT = 'rgba(230, 242, 246, 0.95)';
+  const DIM = 'rgba(148, 180, 188, 0.75)';
+  const GLOW = 'rgba(118, 198, 214, 0.55)';
+  const RULE = 'rgba(148, 180, 188, 0.26)';
+  const PAD = 4;
+  const PROMPT = 'm3hank@desk:~$ ';
+  const TOP = 21;
+  const ROW = 8.4;
+  const ROWS = 7;
+  const COLS = 38;
+
+  // These panels run a 6x8 pixel font forty-odd columns wide, so the type is
+  // small and widely spaced. The size is set from the advance width rather
+  // than picked by eye, which keeps every column the same width and puts the
+  // right-hand cut of a long line on a character boundary instead of through
+  // the middle of a glyph.
+  ctx.font = `10px ${FAMILY}`;
+  const ADV = (ctx.measureText('0').width || 6) / 10;
+  const SZ = (BED_W - PAD * 2) / (COLS * ADV);
+  ctx.font = `${SZ.toFixed(2)}px ${FAMILY}`;
+
+  const say = (str, x, y, color) => {
+    ctx.fillStyle = color;
+    ctx.fillText(str.slice(0, COLS), x, y);
+  };
+
+  const wide = (str) => str.length * SZ * ADV;
+
+  const bootLines = [
+    '[ 0.000000] Booting Linux on CPU 0',
+    '[ 0.000000] Linux version 6.1.21+',
+    '[ 0.234512] Memory: 436044K available',
+    '[ 0.410228] mmc0: SDHCI on fe340000',
+    '[ 0.812340] usb 1-1: new high-speed',
+    '[ 1.120003] brcmfmac: BCM43430/1 wl0',
+    '[ 1.334420] wlan0: link becomes ready',
+    '[ 1.900771] console attached on tty1'
+  ];
+
+  // Small, real things a box like this reports when asked. The temperature
+  // wanders between calls, which is half of what makes the screen read as
+  // running rather than drawn.
+  const commands = [
+    () => ['uptime', 'up 4 days,  2:11,  1 user'],
+    () => ['vcgencmd measure_temp', 'temp=' + (41 + Math.random() * 1.7).toFixed(1) + "'C"],
+    () => ['cat /proc/loadavg', '0.12 0.08 0.05 1/122 812'],
+    () => ['tail -1 /var/log/desk.log', '[ok] https served on :443'],
+    () => ['git -C ~/site status', 'nothing to commit, clean']
+  ];
+
+  let log = [];
+  let typing = null;
+  let bootAt = 0;
+  let nextCommand = 0;
+  let commandStep = 0;
+  let painted = '';
+  let started = 0;
+
+  const push = (line) => {
+    log.push(line);
+    if (log.length > ROWS) log.splice(0, log.length - ROWS);
+  };
+
+  const paint = (now, staticFrame) => {
+    const cursorOn = staticFrame || (now % 1060) < 590;
+    const stamp = new Date().toLocaleTimeString('en-GB', { hour12: false });
+    const key = log.join('\n') + '|' + cursorOn + '|' + stamp;
+    if (key === painted) return;
+    painted = key;
+
+    ctx.clearRect(0, 0, BED_W, BED_H);
+    ctx.shadowColor = GLOW;
+    ctx.shadowBlur = 5;
+
+    say('desk.local', PAD, 9, DIM);
+    say(stamp, BED_W - PAD - wide(stamp), 9, DIM);
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = RULE;
+    ctx.fillRect(PAD, 12, BED_W - PAD * 2, 0.6);
+    ctx.shadowBlur = 5;
+
+    for (let i = 0; i < log.length; i += 1) {
+      say(log[i], PAD, TOP + i * ROW, TEXT);
+    }
+
+    if (cursorOn && log.length) {
+      const last = log[log.length - 1];
+      const x = PAD + wide(last.slice(0, COLS)) + 0.6;
+      const y = TOP + (log.length - 1) * ROW;
+      ctx.fillRect(x, y - SZ * 0.86, SZ * ADV * 0.95, SZ * 1.12);
+    }
+
+    ctx.shadowBlur = 0;
+  };
+
+  const tick = () => {
+    const now = performance.now();
+
+    if (started === 0) started = now;
+    const t = now - started;
+
+    // The boot log types itself out one line at a time, then hands over to a
+    // prompt and settles into a slow, quiet loop.
+    while (bootAt < bootLines.length && t > 340 + bootAt * 250) {
+      push(bootLines[bootAt]);
+      bootAt += 1;
+    }
+
+    if (bootAt >= bootLines.length && !typing && !nextCommand
+        && t > 340 + bootLines.length * 250 + 420) {
+      push(PROMPT);
+      nextCommand = now + 3600;
+    }
+
+    if (nextCommand && !typing && now >= nextCommand) {
+      const [text, out] = commands[commandStep % commands.length]();
+      commandStep += 1;
+      log[log.length - 1] = PROMPT;
+      typing = { text, out, at: 0, next: now };
+      nextCommand = 0;
+    }
+
+    if (typing) {
+      while (typing.at < typing.text.length && now >= typing.next) {
+        typing.at += 1;
+        log[log.length - 1] = PROMPT + typing.text.slice(0, typing.at);
+        typing.next += 48;
+      }
+      if (typing.at >= typing.text.length && now >= typing.next + 360) {
+        push('  ' + typing.out);
+        push(PROMPT);
+        typing = null;
+        nextCommand = now + 5200;
+      }
+    }
+
+    paint(now, false);
+    requestAnimationFrame(tick);
+  };
+
+  if (reduce()) {
+    log = bootLines.slice(-5).concat([PROMPT]);
+    paint(0, true);
+    return;
+  }
+
+  requestAnimationFrame(tick);
 })();
